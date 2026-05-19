@@ -7,6 +7,17 @@ interface SandCanvasProps {
 const SAND_COLOR = '#e8d5a3'
 const SCRATCH_COLOR = '#b89a6a'
 
+const fillSand = (ctx: CanvasRenderingContext2D, w: number, h: number) => {
+    ctx.fillStyle = SAND_COLOR
+    ctx.fillRect(0, 0, w, h)
+    for (let i = 0; i < 2000; i++) {
+      const x = Math.random() * w
+      const y = Math.random() * h
+      ctx.fillStyle = `rgba(0,0,0,${Math.random() * 0.06})`
+      ctx.fillRect(x, y, 1, 1)
+    }
+}
+
 export const SandCanvas = ({ onMessageChange }: SandCanvasProps) => {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [isDrawing, setIsDrawing] = useState(false)
@@ -29,17 +40,6 @@ export const SandCanvas = ({ onMessageChange }: SandCanvasProps) => {
     window.addEventListener('resize', resize)
     return () => window.removeEventListener('resize', resize)
   }, [])
-
-  const fillSand = (ctx: CanvasRenderingContext2D, w: number, h: number) => {
-    ctx.fillStyle = SAND_COLOR
-    ctx.fillRect(0, 0, w, h)
-    for (let i = 0; i < 2000; i++) {
-      const x = Math.random() * w
-      const y = Math.random() * h
-      ctx.fillStyle = `rgba(0,0,0,${Math.random() * 0.06})`
-      ctx.fillRect(x, y, 1, 1)
-    }
-  }
 
   const getPos = (e: React.MouseEvent | React.TouchEvent) => {
     const canvas = canvasRef.current!
