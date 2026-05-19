@@ -8,6 +8,8 @@ import { SceneManager } from '../../engine/SceneManager'
 import { InputManager } from '../../engine/InputManager'
 import { SoundManager } from '../../engine/SoundManager'
 import { WalkingScene } from '../../scenes/WalkingScene'
+import { SitScene } from '../../scenes/SitScene'
+import { PullbackScene } from '../../scenes/PullbackScene'
 import type { TimeOfDay } from '../../types'
 import './letterPage.css'
 
@@ -48,13 +50,27 @@ export const LetterPage = () => {
       sound,
       palette,
       companion: params.companion,
+      onComplete: () => sceneManager.transitionTo('sit'),
+    })
+
+    const sitScene = new SitScene({
+      sound,
+      palette,
+      companion: params.companion,
+      onComplete: () => sceneManager.transitionTo('pullback'),
+    })
+
+    const pullbackScene = new PullbackScene({
+      palette,
+      companion: params.companion,
       onComplete: () => {
-        // TODO: transition to sit scene (Task 13)
-        console.log('Walking complete — transition to sit')
+        console.log('Pullback complete — transition to skyshow')
       },
     })
 
     sceneManager.register(walkingScene)
+    sceneManager.register(sitScene)
+    sceneManager.register(pullbackScene)
     sceneManager.transitionTo('walking')
 
     const loop = new GameLoop(
