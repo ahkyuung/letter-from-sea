@@ -25,4 +25,16 @@ describe('detectTimeOfDay', () => {
     expect(detectTimeOfDay()).toBe('day')
     vi.useRealTimers()
   })
+
+  it('returns day for 6pm (hour 18, boundary is 19)', () => {
+    vi.setSystemTime(new Date('2026-05-20T18:00:00'))
+    expect(detectTimeOfDay()).toBe('day')
+    vi.useRealTimers()
+  })
+
+  it('returns night for 7pm', () => {
+    vi.setSystemTime(new Date('2026-05-20T19:00:00'))
+    expect(detectTimeOfDay()).toBe('night')
+    vi.useRealTimers()
+  })
 })

@@ -5,7 +5,7 @@ import { TimeToggle } from './TimeToggle'
 import { ShareSheet } from './ShareSheet'
 import { encodeLetterParams } from '../../utils/urlParams'
 import { validateMessage } from '../../utils/textLayout'
-import type { Companion, TimeOfDay } from '../../types'
+import type { Companion, HairColor, TimeOfDay } from '../../types'
 import './inputPage.css'
 
 export const InputPage = () => {
@@ -21,6 +21,7 @@ export const InputPage = () => {
     const params = encodeLetterParams({
       message,
       companion,
+      hair: 'black' as HairColor,
       time: time === 'auto' ? undefined : time,
     })
     return `${window.location.origin}/letter${params}`
