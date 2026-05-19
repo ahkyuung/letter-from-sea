@@ -11,6 +11,7 @@ import { WalkingScene } from '../../scenes/WalkingScene'
 import { SitScene } from '../../scenes/SitScene'
 import { PullbackScene } from '../../scenes/PullbackScene'
 import { SkyShowScene } from '../../scenes/SkyShowScene'
+import { EndingScene } from '../../scenes/EndingScene'
 import type { TimeOfDay } from '../../types'
 import './letterPage.css'
 
@@ -21,6 +22,8 @@ export const LetterPage = () => {
   const [timeOfDay, setTimeOfDay] = useState<TimeOfDay>(
     () => params?.time ?? detectTimeOfDay(),
   )
+  const [showEnding, setShowEnding] = useState(false)
+  const sceneManagerRef = useRef<SceneManager | null>(null)
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -38,6 +41,7 @@ export const LetterPage = () => {
     const input = new InputManager()
     const sound = new SoundManager()
     const sceneManager = new SceneManager()
+    sceneManagerRef.current = sceneManager
 
     input.attach()
 
@@ -74,7 +78,19 @@ export const LetterPage = () => {
       timeOfDay,
       message: params.message,
       onComplete: () => {
-        console.log('Sky show complete — transition to ending')
+        sceneManager.transitionTo('ending')
+        setShowEnding(true)
+      },
+    })
+
+    const endingScene = new EndingScene({
+      palette,
+      companion: params.companion,
+      timeOfDay,
+      message: params.message,
+      onReplay: () => {
+        setShowEnding(false)
+        sceneManager.transitionTo('walking')
       },
     })
 
@@ -82,6 +98,7 @@ export const LetterPage = () => {
     sceneManager.register(sitScene)
     sceneManager.register(pullbackScene)
     sceneManager.register(skyShowScene)
+    sceneManager.register(endingScene)
     sceneManager.transitionTo('walking')
 
     const loop = new GameLoop(
@@ -118,6 +135,22 @@ export const LetterPage = () => {
       >
         {timeOfDay === 'day' ? '🌙' : '☀️'}
       </button>
+      {showEnding && (
+        <div className="ending-overlay">
+          <button
+            className="ending-btn"
+            onClick={() => {
+              setShowEnding(false)
+              sceneManagerRef.current?.transitionTo('walking')
+            }}
+          >
+            다시보기
+          </button>
+          <button className="ending-btn ending-btn--secondary">
+            영상 출력하기
+          </button>
+        </div>
+      )}
     </div>
   )
 }
