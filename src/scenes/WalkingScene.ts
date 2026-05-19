@@ -1,27 +1,22 @@
 import type { Scene } from '../engine/types'
 import type { InputManager } from '../engine/InputManager'
 import type { SoundManager } from '../engine/SoundManager'
-import type { Palette } from '../rendering/palette'
-import { clearCanvas } from '../engine/Renderer'
-import { drawSky } from '../rendering/sky'
-import { drawWater, drawSand } from '../rendering/beach'
-import { drawMat, drawSittingCharacter, drawWalkingFeet } from '../rendering/characters'
-import type { Companion } from '../types'
-
-const WALK_DURATION = 4500
-const WALK_SPEED = 1 / WALK_DURATION
+import type { SceneState } from './sceneState'
+import { paintSky, paintSea, paintSand, HORIZON_Y, SEA_END_Y } from '../rendering/world'
+import { drawCompanionStanding, drawDownArrow } from '../rendering/sprites'
+import { paletteFor } from '../rendering/palette'
+import { lerp, easeInOut, easeOut, clamp01, drawMatTrapezoid, drawSeated, SEAT_OFFSET } from './helpers'
 
 interface WalkingSceneConfig {
   input: InputManager
   sound: SoundManager
-  palette: Palette
-  companion: Companion
+  state: SceneState
   onComplete: () => void
 }
 
 export class WalkingScene implements Scene {
   id = 'walking' as const
-  private progress = 0
+  private elapsed = 0
   private totalTime = 0
   private config: WalkingSceneConfig
 
@@ -29,65 +24,71 @@ export class WalkingScene implements Scene {
     this.config = config
   }
 
-  enter = () => {
-    this.progress = 0
+  enter = (): void => {
+    this.elapsed = 0
     this.totalTime = 0
-    this.config.sound.play('waves', true)
   }
 
-  update = (dt: number) => {
+  update = (dt: number): void => {
+    this.elapsed += dt
     this.totalTime += dt
 
-    if (this.config.input.isForwardHeld() && this.progress < 1) {
-      this.progress = Math.min(this.progress + WALK_SPEED * dt, 1)
-      this.config.sound.play('sand-footstep', true)
-    } else {
-      this.config.sound.stop('sand-footstep')
+    const state = this.config.state
+    if (this.config.input.isForwardHeld() && state.walkProgress < 1) {
+      state.walkProgress = Math.min(state.walkProgress + dt / 4500, 1)
     }
 
-    if (this.progress >= 1) {
+    if (state.walkProgress >= 1) {
       this.config.onComplete()
     }
   }
 
-  render = (ctx: CanvasRenderingContext2D, width: number, height: number) => {
-    const palette = this.config.palette
-    const horizonY = height * (0.25 + this.progress * 0.05)
-    const shoreY = height * (0.45 - this.progress * 0.1)
+  render = (ctx: CanvasRenderingContext2D, _width: number, _height: number): void => {
+    const t = this.totalTime
+    const state = this.config.state
+    const isDay = state.isDay
+    const palette = paletteFor(isDay)
+    const d = clamp01(state.walkProgress)
 
-    clearCanvas(ctx, width, height, palette.sandDry)
-    drawSky(ctx, width, height, palette, horizonY)
-    drawWater(ctx, width, horizonY, shoreY, palette, this.totalTime)
-    drawSand(ctx, width, height, shoreY, palette)
+    paintSky(ctx, t, palette, HORIZON_Y, {
+      showSun: isDay, showMoon: !isDay,
+      showStars: !isDay, showClouds: isDay,
+    })
+    paintSea(ctx, t, palette, HORIZON_Y, SEA_END_Y)
+    paintSand(ctx, t, palette, SEA_END_Y, _height, d)
 
-    // Companion + mat getting closer as we walk
-    const scale = 0.3 + this.progress * 0.7
-    const matY = shoreY + (height - shoreY) * (0.2 + this.progress * 0.15)
-    const matX = width / 2 - 32 * scale
+    const matScale = lerp(0.18, 1.0, easeOut(d))
+    const matCenterY = lerp(SEA_END_Y + 5, 215, easeInOut(d))
+    const matCenterX = _width / 2
+    const matW = Math.round(28 * matScale + 30)
+    const matH = Math.round(6 + 16 * matScale)
 
-    ctx.save()
-    ctx.translate(matX, matY)
-    ctx.scale(scale, scale)
-    drawMat(ctx, 0, 0, palette)
-    drawSittingCharacter(ctx, 40, 0, this.config.companion)
-    ctx.restore()
+    drawMatTrapezoid(ctx, matCenterX, matCenterY, matW, matH)
 
-    // Walking feet (1st person)
-    if (this.progress < 1) {
-      drawWalkingFeet(ctx, width, height, this.totalTime / 1000)
+    const compScale = lerp(0.5, 2.4, easeOut(d))
+
+    if (d < 0.55) {
+      const standX = Math.round(matCenterX - SEAT_OFFSET - 3 * compScale)
+      const standY = Math.round(matCenterY - 14 * compScale)
+      drawCompanionStanding(ctx, standX, standY, {
+        gender: state.companion.gender,
+        hair: state.companion.hair,
+        scale: compScale,
+      })
+    } else {
+      drawSeated(ctx, -1, matCenterX, matCenterY, compScale, {
+        gender: state.companion.gender,
+        hair: state.companion.hair,
+      })
     }
 
-    // Walk prompt
-    if (this.progress < 0.1) {
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.8)'
-      ctx.font = '14px sans-serif'
-      ctx.textAlign = 'center'
-      ctx.fillText('↑ 또는 W를 눌러 걸어가세요', width / 2, height - 40)
-      ctx.fillText('화면을 터치해도 됩니다', width / 2, height - 20)
+    if (d > 0.65 && d < 1.0) {
+      const arrowX = Math.round(matCenterX + SEAT_OFFSET - 3)
+      const baseY = Math.round(matCenterY - 22)
+      const bob = Math.round(Math.sin(t * 0.008) * 2)
+      drawDownArrow(ctx, arrowX, baseY + bob, { color: '#FFFFFF', shade: 'rgba(0,0,0,0.4)' })
     }
   }
 
-  exit = () => {
-    this.config.sound.stop('sand-footstep')
-  }
+  exit = (): void => {}
 }

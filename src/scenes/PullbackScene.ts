@@ -1,66 +1,75 @@
 import type { Scene } from '../engine/types'
-import type { Palette } from '../rendering/palette'
-import type { Companion } from '../types'
-import { Camera } from '../engine/Camera'
-import { clearCanvas } from '../engine/Renderer'
-import { drawSky } from '../rendering/sky'
-import { drawWater, drawSand } from '../rendering/beach'
-import { drawMat, drawSittingCharacter } from '../rendering/characters'
+import type { SceneState } from './sceneState'
+import { paintSky, paintSea, paintSand, HORIZON_Y, HORIZON_Y_FAR } from '../rendering/world'
+import { paletteFor } from '../rendering/palette'
+import { lerp, easeInOut, clamp01, drawMatTrapezoid, drawSeated } from './helpers'
 
-const PULLBACK_DURATION = 3000
+const PULLBACK_DURATION = 3
 
 interface PullbackSceneConfig {
-  palette: Palette
-  companion: Companion
+  state: SceneState
   onComplete: () => void
 }
 
 export class PullbackScene implements Scene {
   id = 'pullback' as const
   private elapsed = 0
-  private camera: Camera
+  private totalTime = 0
   private config: PullbackSceneConfig
 
   constructor(config: PullbackSceneConfig) {
     this.config = config
-    this.camera = new Camera(0, 0, 1.5)
   }
 
-  enter = () => {
+  enter = (): void => {
     this.elapsed = 0
-    this.camera = new Camera(0, 0, 1.5)
-    this.camera.setTarget(0, -60, 1, PULLBACK_DURATION)
+    this.totalTime = 0
   }
 
-  update = (dt: number) => {
-    this.elapsed += dt
-    this.camera.update(dt)
+  update = (dt: number): void => {
+    const dtSec = dt / 1000
+    this.elapsed += dtSec
+    this.totalTime += dt
     if (this.elapsed >= PULLBACK_DURATION) {
       this.config.onComplete()
     }
   }
 
-  render = (ctx: CanvasRenderingContext2D, width: number, height: number) => {
-    const palette = this.config.palette
+  render = (ctx: CanvasRenderingContext2D, _width: number, _height: number): void => {
+    const t = this.totalTime
+    const state = this.config.state
+    const isDay = state.isDay
+    const palette = paletteFor(isDay)
+    const T = easeInOut(clamp01(this.elapsed / PULLBACK_DURATION))
 
-    clearCanvas(ctx, width, height, palette.skyTop)
-    this.camera.applyTransform(ctx, width, height)
+    const horizon = Math.round(lerp(HORIZON_Y, HORIZON_Y_FAR, T))
+    const seaEnd = horizon + Math.round(lerp(43, 24, T))
 
-    const horizonY = height * 0.3
-    const shoreY = height * 0.4
+    paintSky(ctx, t, palette, horizon, {
+      showSun: isDay, showMoon: !isDay,
+      showStars: !isDay, showClouds: isDay,
+    })
+    paintSea(ctx, t, palette, horizon, seaEnd)
+    paintSand(ctx, t, palette, seaEnd, _height, 1.0)
 
-    drawSky(ctx, width, height, palette, horizonY)
-    drawWater(ctx, width, horizonY, shoreY, palette, this.elapsed)
-    drawSand(ctx, width, height, shoreY, palette)
+    const matCenterY = Math.round(lerp(222, 232, T))
+    const matCenterX = _width / 2
+    const matW = Math.round(lerp(70, 64, T))
+    const matH = Math.round(lerp(26, 22, T))
+    drawMatTrapezoid(ctx, matCenterX, matCenterY, matW, matH)
 
-    const matX = width / 2 - 32
-    const matY = shoreY + (height - shoreY) * 0.3
-    drawMat(ctx, matX, matY, palette)
-    drawSittingCharacter(ctx, matX + 4, matY, 'self')
-    drawSittingCharacter(ctx, matX + 40, matY, this.config.companion)
-
-    ctx.restore() // matches Camera.applyTransform save()
+    const figScale = lerp(2.4, 2.0, T)
+    drawSeated(ctx, -1, matCenterX, matCenterY, figScale, {
+      gender: state.companion.gender,
+      hair: state.companion.hair,
+    })
+    drawSeated(ctx, +1, matCenterX, matCenterY, figScale, {
+      gender: state.you.gender,
+      hair: state.you.hair,
+      shirt: state.you.shirt,
+      shirtSh: state.you.shirtSh,
+    })
   }
 
-  exit = () => {}
+  exit = (): void => {}
 }

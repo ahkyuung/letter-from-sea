@@ -1,72 +1,82 @@
 import type { Scene } from '../engine/types'
 import type { SoundManager } from '../engine/SoundManager'
-import type { Palette } from '../rendering/palette'
-import type { Companion } from '../types'
-import { clearCanvas } from '../engine/Renderer'
-import { drawSky } from '../rendering/sky'
-import { drawWater, drawSand } from '../rendering/beach'
-import { drawMat, drawSittingCharacter } from '../rendering/characters'
+import type { SceneState } from './sceneState'
+import { paintSky, paintSea, paintSand, HORIZON_Y, SEA_END_Y } from '../rendering/world'
+import { drawCompanion } from '../rendering/sprites'
+import { paletteFor } from '../rendering/palette'
+import { lerp, easeInOut, easeOut, clamp01, drawMatTrapezoid, drawSeated, SEAT_OFFSET, SPRITE_HALF, HEAD_OFFSET } from './helpers'
 
-const SIT_DURATION = 4000
+const SIT_DURATION = 4
 
 interface SitSceneConfig {
   sound: SoundManager
-  palette: Palette
-  companion: Companion
+  state: SceneState
   onComplete: () => void
 }
 
 export class SitScene implements Scene {
   id = 'sit' as const
   private elapsed = 0
+  private totalTime = 0
   private config: SitSceneConfig
 
   constructor(config: SitSceneConfig) {
     this.config = config
   }
 
-  enter = () => {
+  enter = (): void => {
     this.elapsed = 0
+    this.totalTime = 0
   }
 
-  update = (dt: number) => {
-    this.elapsed += dt
+  update = (dt: number): void => {
+    const dtSec = dt / 1000
+    this.elapsed += dtSec
+    this.totalTime += dt
     if (this.elapsed >= SIT_DURATION) {
       this.config.onComplete()
     }
   }
 
-  render = (ctx: CanvasRenderingContext2D, width: number, height: number) => {
-    const palette = this.config.palette
-    const progress = Math.min(this.elapsed / SIT_DURATION, 1)
-    const ease = 1 - (1 - progress) ** 2
+  render = (ctx: CanvasRenderingContext2D, _width: number, _height: number): void => {
+    const t = this.totalTime
+    const state = this.config.state
+    const isDay = state.isDay
+    const palette = paletteFor(isDay)
+    const T = clamp01(this.elapsed / SIT_DURATION)
 
-    const horizonY = height * 0.3
-    const shoreY = height * 0.35
+    paintSky(ctx, t, palette, HORIZON_Y, {
+      showSun: isDay, showMoon: !isDay,
+      showStars: !isDay, showClouds: isDay,
+    })
+    paintSea(ctx, t, palette, HORIZON_Y, SEA_END_Y)
+    paintSand(ctx, t, palette, SEA_END_Y, _height, 1.0)
 
-    clearCanvas(ctx, width, height, palette.sandDry)
-    drawSky(ctx, width, height, palette, horizonY)
-    drawWater(ctx, width, horizonY, shoreY, palette, this.elapsed)
-    drawSand(ctx, width, height, shoreY, palette)
+    const matCenterY = lerp(215, 222, easeInOut(T))
+    const matCenterX = _width / 2
+    const matW = Math.round(lerp(58, 70, easeInOut(T)))
+    const matH = Math.round(lerp(22, 26, easeInOut(T)))
+    drawMatTrapezoid(ctx, matCenterX, matCenterY, matW, matH)
 
-    const matX = width / 2 - 32
-    const matY = shoreY + (height - shoreY) * 0.35
+    drawSeated(ctx, -1, matCenterX, matCenterY, 2.4, {
+      gender: state.companion.gender,
+      hair: state.companion.hair,
+    })
 
-    drawMat(ctx, matX, matY, palette)
-    drawSittingCharacter(ctx, matX + 40, matY, this.config.companion)
-
-    const selfStandY = matY - 24
-    const selfSitY = matY
-    const selfY = selfStandY + (selfSitY - selfStandY) * ease
-    drawSittingCharacter(ctx, matX + 4, selfY, 'self')
-
-    if (progress < 0.1) {
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.8)'
-      ctx.font = '24px sans-serif'
-      ctx.textAlign = 'center'
-      ctx.fillText('↓', matX + 10, matY - 30)
+    if (T > 0.15) {
+      const youT = easeOut((T - 0.15) / 0.85)
+      const yOffset = (1 - youT) * 24
+      const youX = Math.round(matCenterX + SEAT_OFFSET - SPRITE_HALF * 2.4)
+      const youY = Math.round(matCenterY - HEAD_OFFSET * 2.4 - yOffset)
+      drawCompanion(ctx, youX, youY, {
+        gender: state.you.gender,
+        hair: state.you.hair,
+        shirt: state.you.shirt,
+        shirtSh: state.you.shirtSh,
+        scale: 2.4,
+      })
     }
   }
 
-  exit = () => {}
+  exit = (): void => {}
 }

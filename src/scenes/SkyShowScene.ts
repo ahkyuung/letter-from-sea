@@ -1,152 +1,422 @@
 import type { Scene } from '../engine/types'
 import type { SoundManager } from '../engine/SoundManager'
-import type { Palette } from '../rendering/palette'
-import type { Companion, TimeOfDay } from '../types'
-import { clearCanvas } from '../engine/Renderer'
-import { drawSky } from '../rendering/sky'
-import { drawWater, drawSand } from '../rendering/beach'
-import { drawMat, drawSittingCharacter } from '../rendering/characters'
-import { generateTextPaths } from '../rendering/textPath'
-import { splitMessageToGrid } from '../utils/textLayout'
-import {
-  createContrailState,
-  updateContrail,
-  drawContrail,
-  isContrailComplete,
-} from '../rendering/contrail'
-import {
-  createFireworksState,
-  updateFireworks,
-  drawFireworks,
-  isFireworksComplete,
-} from '../rendering/fireworks'
+import type { SceneState, LetterShow } from './sceneState'
+import { paintSky, paintSea, paintSand, HORIZON_Y_FAR } from '../rendering/world'
+import { drawPlane, drawRing } from '../rendering/sprites'
+import { paletteFor, fillRect, px, srand, rasterizeMessage, W, H } from '../rendering/palette'
+import { lerp, easeOut, clamp01, drawMatTrapezoid, drawSeated } from './helpers'
 
-const BUILDUP_DURATION = 3000
-const SHOW_DURATION = 8000
+// ---- buildLetterShow ------------------------------------------------
 
-interface SkyShowConfig {
+export const buildLetterShow = (message: string, opts: { fontSize?: number; renderScale?: number } = {}): LetterShow | null => {
+  const fontSize = opts.fontSize ?? 11
+  const renderScale = opts.renderScale ?? 2
+  const raster = rasterizeMessage(message, { fontSize })
+  if (!raster || !raster.grid) return null
+  const { grid, width, height } = raster
+  const lineHeight = fontSize + 2
+  const lineCount = Math.min(2, Math.ceil(height / lineHeight))
+
+  const scaledW = width * renderScale
+  const scaledH = height * renderScale
+
+  const offX = Math.round((W - scaledW) / 2)
+  const offY = 28
+
+  const points: LetterShow['points'] = []
+  const gridPoints: LetterShow['gridPoints'] = []
+
+  for (let yy = 0; yy < height; yy++) {
+    for (let xx = 0; xx < width; xx++) {
+      if (grid[yy * width + xx]) {
+        const line = yy < lineHeight ? 0 : 1
+        const baseX = offX + xx * renderScale
+        const baseY2 = offY + yy * renderScale
+        for (let sy = 0; sy < renderScale; sy++) {
+          for (let sx = 0; sx < renderScale; sx++) {
+            points.push({ x: baseX + sx, y: baseY2 + sy, gridX: xx, gridY: yy, line })
+          }
+        }
+        gridPoints.push({
+          gx: xx, gy: yy, line,
+          x: baseX + Math.floor(renderScale / 2),
+          y: baseY2 + Math.floor(renderScale / 2),
+        })
+      }
+    }
+  }
+
+  return {
+    points, gridPoints, grid, width, height, lineHeight, lineCount,
+    offsetX: offX, offsetY: offY, scale: renderScale,
+    scaledWidth: scaledW, scaledHeight: scaledH,
+  }
+}
+
+// ---- Firework burst helpers -----------------------------------------
+
+interface Burst {
+  cx: number
+  cy: number
+  t0: number
+  dur: number
+  maxR: number
+  colors: [string, string, string]
+}
+
+const _getBursts = (show: LetterShow): Burst[] => {
+  if (show._bursts) return show._bursts as Burst[]
+  const ox = show.offsetX, oy = show.offsetY
+  const sw = show.scaledWidth, sh = show.scaledHeight
+  const palette: Array<[string, string, string]> = [
+    ['#FFFFFF', '#FFD86B', '#FF7E5F'],
+    ['#7AD7FF', '#FFFFFF', '#C99CFF'],
+    ['#FFD86B', '#FF4FA0', '#FFFFFF'],
+    ['#A8FF7A', '#7AD7FF', '#FFFFFF'],
+    ['#FF7E5F', '#FFD86B', '#FFFFFF'],
+    ['#C99CFF', '#FF4FA0', '#FFFFFF'],
+  ]
+  const pos: Array<[number, number]> = [
+    [ox + sw * 0.22, oy + sh * 0.30],
+    [ox + sw * 0.78, oy + sh * 0.22],
+    [ox + sw * 0.50, oy + sh * 0.65],
+    [ox + sw * 0.14, oy + sh * 0.78],
+    [ox + sw * 0.85, oy + sh * 0.72],
+    [ox + sw * 0.50, oy + sh * 0.10],
+  ]
+  const bursts: Burst[] = pos.map(([cx, cy], i) => ({
+    cx: Math.round(cx),
+    cy: Math.round(cy),
+    t0: 0.02 + i * 0.085,
+    dur: 0.34,
+    maxR: 14 + (i % 3) * 3,
+    colors: palette[i],
+  }))
+  show._bursts = bursts
+  return bursts
+}
+
+const _drawRingDotted = (ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, color: string, dots: number): void => {
+  for (let i = 0; i < dots; i++) {
+    const a = (i / dots) * Math.PI * 2
+    const xx = Math.round(cx + Math.cos(a) * r)
+    const yy = Math.round(cy + Math.sin(a) * r)
+    px(ctx, xx, yy, color)
+  }
+}
+
+// ---- Draw modes -----------------------------------------------------
+
+const paintContrail = (ctx: CanvasRenderingContext2D, _t: number, p: number, state: SceneState, show: LetterShow): void => {
+  const palette = state.isDay ? (paletteFor(true) as typeof import('../rendering/palette').DAY) : (paletteFor(false) as typeof import('../rendering/palette').NIGHT)
+  const lineCount = show.lineCount || 2
+  const lineH = show.lineHeight
+  const offY = show.offsetY
+  const offX = show.offsetX
+  const width = show.width
+  const height = show.height
+  const grid = show.grid
+  const scale = show.scale || 2
+
+  for (let line = 0; line < lineCount; line++) {
+    const segStart = line / lineCount
+    const segEnd = (line + 1) / lineCount
+    const localP = clamp01((p - segStart) / (segEnd - segStart))
+    if (localP <= 0) continue
+    const yStart = line * lineH
+    const yEnd = Math.min(height, yStart + lineH)
+    const cursorX = Math.round(localP * width)
+
+    for (let yy = yStart; yy < yEnd; yy++) {
+      for (let xx = 0; xx < cursorX; xx++) {
+        if (grid[yy * width + xx]) {
+          const sx = offX + xx * scale
+          const sy = offY + yy * scale
+          fillRect(ctx, sx, sy, scale, scale, palette.contrail)
+          if (((xx + yy * 13) % 7) === 0) {
+            fillRect(ctx, sx, sy - 1, scale, 1, palette.contrailShade)
+          }
+        }
+      }
+    }
+
+    if (localP < 1) {
+      const planeX = offX + cursorX * scale - 5
+      const planeY = offY + yStart * scale + Math.floor(lineH * scale / 2) - 2
+      drawPlane(ctx, planeX, planeY,
+        { body: palette.planeBody, wing: palette.planeWing })
+    }
+  }
+
+}
+
+const paintFirework = (ctx: CanvasRenderingContext2D, t: number, p: number, _state: SceneState, show: LetterShow): void => {
+  const bursts = _getBursts(show)
+
+  for (const b of bursts) {
+    const localP = (p - b.t0) / b.dur
+    if (localP <= -0.2 || localP > 1.4) continue
+
+    if (localP > -0.18 && localP < 0) {
+      const climb = (localP + 0.18) / 0.18
+      const y = Math.round(lerp(H - 30, b.cy, climb))
+      px(ctx, b.cx, y, '#FFD86B')
+      px(ctx, b.cx, y + 1, '#FF7E5F')
+      continue
+    }
+    if (localP < 0) continue
+
+    if (localP < 0.10) {
+      const flashR = Math.round((localP / 0.10) * 2)
+      drawRing(ctx, b.cx, b.cy, flashR + 1, '#FFFFFF', 1)
+      px(ctx, b.cx, b.cy, '#FFFFFF')
+    }
+
+    if (localP < 1.0) {
+      for (let ri = 0; ri < 3; ri++) {
+        const ringLag = ri * 0.08
+        const ringP = (localP - ringLag) / (1 - ringLag)
+        if (ringP < 0 || ringP > 1) continue
+        const radius = easeOut(ringP) * b.maxR
+        if (radius < 1) continue
+        const alpha = 1 - ringP
+        if (alpha < 0.18) continue
+        drawRing(ctx, b.cx, b.cy, radius, b.colors[ri], 1)
+        if (ri === 0 && ringP > 0.2 && ringP < 0.6) {
+          _drawRingDotted(ctx, b.cx, b.cy, radius * 0.6, '#FFFFFF', 6)
+        }
+      }
+    }
+
+    if (localP > 0.55 && localP < 1.2) {
+      const sparkP = (localP - 0.55) / 0.65
+      const r = b.maxR * 0.7
+      for (let s = 0; s < 6; s++) {
+        const ang = (s / 6) * Math.PI * 2 + b.t0 * 13
+        const dist = r * easeOut(sparkP)
+        const sx = Math.round(b.cx + Math.cos(ang) * dist)
+        const sy = Math.round(b.cy + Math.sin(ang) * dist + sparkP * sparkP * 6)
+        if (sparkP < 0.9) px(ctx, sx, sy, b.colors[s % 3])
+      }
+    }
+  }
+
+  const revealStart = 0.50
+  if (p > revealStart) {
+    const scale = show.scale || 2
+    const ox = show.offsetX, oy = show.offsetY
+    const gridPts = show.gridPoints
+    if (!show._gpAssigned) {
+      for (const gp of gridPts) {
+        let bestI = 0, bestD = Infinity
+        for (let i = 0; i < bursts.length; i++) {
+          const dx = gp.x - bursts[i].cx, dy = gp.y - bursts[i].cy
+          const d = dx * dx + dy * dy
+          if (d < bestD) { bestD = d; bestI = i }
+        }
+        gp._burst = bursts[bestI]
+      }
+      show._gpAssigned = true
+    }
+
+    for (let i = 0; i < gridPts.length; i++) {
+      const gp = gridPts[i]
+      const b = gp._burst as Burst
+      const revealAt = b.t0 + b.dur * 0.55
+      if (p < revealAt) continue
+      const sx = ox + gp.gx * scale
+      const sy = oy + gp.gy * scale
+      const twinkle = ((t / 120) | 0 + i * 3) % 11 === 0
+      fillRect(ctx, sx, sy, scale, scale, twinkle ? '#FFD86B' : '#FFFFFF')
+    }
+  }
+}
+
+const paintDrone = (ctx: CanvasRenderingContext2D, t: number, p: number, state: SceneState, show: LetterShow): void => {
+  const pts = show.gridPoints
+  const total = pts.length
+  const scale = show.scale || 2
+  const igniteWindow = 0.9
+  const isDay = state.isDay
+
+  for (let i = 0; i < total; i++) {
+    const ignite = (i / total) * igniteWindow
+    const local = p - ignite
+    if (local < 0) continue
+    const gp = pts[i]
+    const sx = show.offsetX + gp.gx * scale
+    const sy = show.offsetY + gp.gy * scale
+    const pulse = Math.sin((t * 0.005) + i * 0.3) * 0.5 + 0.5
+    const baseHi = isDay ? '#FFFFFF' : (gp.line === 0 ? '#7AD7FF' : '#FFD86B')
+    const baseLo = isDay ? '#E3F0F8' : '#5670B0'
+    fillRect(ctx, sx, sy, scale, scale, pulse > 0.5 ? baseHi : baseLo)
+  }
+}
+
+const paintBalloon = (ctx: CanvasRenderingContext2D, _t: number, p: number, state: SceneState, show: LetterShow): void => {
+  const palette = state.isDay ? (paletteFor(true) as typeof import('../rendering/palette').DAY) : (paletteFor(false) as typeof import('../rendering/palette').NIGHT)
+  const pts = show.gridPoints
+  const total = pts.length
+  const scale = show.scale || 2
+  const colors = ['#FF7E5F', '#FFD86B', '#7AD7FF', '#E07AAE', '#A8FF7A']
+  const rise = 0.55
+  const stagger = (1 - rise) / Math.max(1, total - 1)
+
+  for (let i = 0; i < total; i++) {
+    const start = i * stagger
+    const local = (p - start) / rise
+    if (local < 0) continue
+    const gp = pts[i]
+    const targetX = show.offsetX + gp.gx * scale
+    const targetY = show.offsetY + gp.gy * scale
+    const startY = H - 12
+    const yy = Math.round(lerp(startY, targetY, easeOut(clamp01(local))))
+    const c = colors[i % colors.length]
+    fillRect(ctx, targetX, yy, scale, scale, c)
+    if (local < 1) {
+      for (let s = 1; s < 4; s++) {
+        if (yy + scale + s < H) px(ctx, targetX + Math.floor(scale / 2), yy + scale + s, palette.planeBody)
+      }
+    }
+  }
+
+}
+
+// ---- Buildup phase --------------------------------------------------
+
+const paintBuildup = (ctx: CanvasRenderingContext2D, _t: number, p: number, state: SceneState, show: LetterShow): void => {
+  const mode = state.mode
+  if (mode === 'contrail' || (mode === 'auto' && state.isDay)) {
+    const startX = -10
+    const targetX = show.offsetX - 5
+    const targetY = show.offsetY + Math.floor(show.lineHeight * show.scale / 2) - 2
+    const planeX = lerp(startX, targetX, p)
+    const palette = state.isDay ? (paletteFor(true) as typeof import('../rendering/palette').DAY) : (paletteFor(false) as typeof import('../rendering/palette').NIGHT)
+    drawPlane(ctx, Math.round(planeX), Math.round(targetY),
+      { body: palette.planeBody, wing: palette.planeWing })
+  } else if (mode === 'firework' || (mode === 'auto' && !state.isDay)) {
+    if (p > 0.4) {
+      const climbT = (p - 0.4) / 0.6
+      const y = Math.round(lerp(H - 30, show.offsetY + show.scaledHeight * 0.5, climbT))
+      const x = Math.round(W / 2)
+      px(ctx, x, y, '#FFD86B')
+      px(ctx, x, y + 1, '#FF7E5F')
+    }
+  } else if (mode === 'drone') {
+    const swarmY = Math.round(lerp(H - 20, 70, p))
+    const r = srand(2027)
+    for (let i = 0; i < 16; i++) {
+      const dx = Math.round((r() - 0.5) * 30)
+      const dy = Math.round(r() * 6)
+      px(ctx, Math.round(W / 2 + dx), swarmY + dy, '#6E7AA0')
+    }
+  } else if (mode === 'balloon') {
+    if (p > 0.3) {
+      const yy = Math.round(lerp(H - 10, show.offsetY + show.scaledHeight, (p - 0.3) / 0.7))
+      const palette = state.isDay ? (paletteFor(true) as typeof import('../rendering/palette').DAY) : (paletteFor(false) as typeof import('../rendering/palette').NIGHT)
+      fillRect(ctx, W / 2 - 1, yy, 2, 2, '#FF7E5F')
+      fillRect(ctx, W / 2 - 1, yy + 2, 2, 1, palette.planeBody)
+    }
+  }
+}
+
+// ---- Drawing phase --------------------------------------------------
+
+const paintDrawing = (ctx: CanvasRenderingContext2D, t: number, p: number, state: SceneState, show: LetterShow): void => {
+  const mode = state.mode
+  if (mode === 'contrail' || (mode === 'auto' && state.isDay)) {
+    paintContrail(ctx, t, p, state, show)
+  } else if (mode === 'firework' || (mode === 'auto' && !state.isDay)) {
+    paintFirework(ctx, t, p, state, show)
+  } else if (mode === 'drone') {
+    paintDrone(ctx, t, p, state, show)
+  } else if (mode === 'balloon') {
+    paintBalloon(ctx, t, p, state, show)
+  }
+}
+
+// ---- paintSkyShow (shared with EndingScene) -------------------------
+
+export const paintSkyShow = (ctx: CanvasRenderingContext2D, t: number, state: SceneState, sceneT: number, canvasWidth: number, canvasHeight: number): void => {
+  const isDay = state.isDay
+  const palette = paletteFor(isDay)
+  const buildup = 3
+  const drawDur = state.letterAnimDuration || 6
+
+  const horizon = HORIZON_Y_FAR
+  const seaEnd = horizon + 24
+
+  paintSky(ctx, t, palette, horizon, {
+    showSun: isDay, showMoon: !isDay,
+    showStars: !isDay, showClouds: isDay,
+  })
+  paintSea(ctx, t, palette, horizon, seaEnd)
+  paintSand(ctx, t, palette, seaEnd, canvasHeight, 1.0)
+
+  const matCenterY = 232, matCenterX = canvasWidth / 2, matW = 64, matH = 22
+  drawMatTrapezoid(ctx, matCenterX, matCenterY, matW, matH)
+  const figScale = 2.0
+  drawSeated(ctx, -1, matCenterX, matCenterY, figScale, {
+    gender: state.companion.gender,
+    hair: state.companion.hair,
+  })
+  drawSeated(ctx, +1, matCenterX, matCenterY, figScale, {
+    gender: state.you.gender,
+    hair: state.you.hair,
+    shirt: state.you.shirt,
+    shirtSh: state.you.shirtSh,
+  })
+
+  const show = state.letterShow
+  if (!show || !show.points.length) return
+
+  if (sceneT < buildup) {
+    paintBuildup(ctx, t, sceneT / buildup, state, show)
+  } else {
+    const drawProgress = clamp01((sceneT - buildup) / drawDur)
+    paintDrawing(ctx, t, drawProgress, state, show)
+  }
+}
+
+// ---- Scene class ----------------------------------------------------
+
+interface SkyShowSceneConfig {
   sound: SoundManager
-  palette: Palette
-  companion: Companion
-  timeOfDay: TimeOfDay
-  message: string
+  state: SceneState
   onComplete: () => void
 }
 
 export class SkyShowScene implements Scene {
   id = 'skyshow' as const
   private elapsed = 0
-  private config: SkyShowConfig
-  private contrailState: ReturnType<typeof createContrailState> | null = null
-  private fireworksState: ReturnType<typeof createFireworksState> | null = null
-  private showStarted = false
-  private completed = false
-  private textWidth = 0
-  private textHeight = 0
-  private textOffsetX = 0
-  private textOffsetY = 0
+  private totalTime = 0
+  private config: SkyShowSceneConfig
 
-  constructor(config: SkyShowConfig) {
+  constructor(config: SkyShowSceneConfig) {
     this.config = config
   }
 
-  enter = () => {
+  enter = (): void => {
     this.elapsed = 0
-    this.showStarted = false
-    this.completed = false
-    this.contrailState = null
-    this.fireworksState = null
+    this.totalTime = 0
   }
 
-  update = (dt: number) => {
-    this.elapsed += dt
-
-    if (this.elapsed >= BUILDUP_DURATION && !this.showStarted) {
-      this.startShow()
-    }
-
-    if (this.showStarted) {
-      if (this.config.timeOfDay === 'day' && this.contrailState) {
-        updateContrail(this.contrailState, dt, SHOW_DURATION)
-        if (isContrailComplete(this.contrailState) && !this.completed) {
-          this.completed = true
-          this.config.onComplete()
-        }
-      }
-
-      if (this.config.timeOfDay === 'night' && this.fireworksState) {
-        updateFireworks(this.fireworksState, dt, this.textOffsetX, this.textOffsetY)
-        if (isFireworksComplete(this.fireworksState) && !this.completed) {
-          this.completed = true
-          this.config.onComplete()
-        }
-      }
+  update = (dt: number): void => {
+    const dtSec = dt / 1000
+    this.elapsed += dtSec
+    this.totalTime += dt
+    const state = this.config.state
+    const buildup = 3
+    const drawDur = state.letterAnimDuration || 6
+    const totalDur = buildup + drawDur
+    if (this.elapsed >= totalDur) {
+      this.config.onComplete()
     }
   }
 
-  private startShow = () => {
-    this.showStarted = true
-    const lines = splitMessageToGrid(this.config.message)
-
-    // Use reasonable defaults — will be updated on first render
-    this.textWidth = 300
-    this.textHeight = 200
-    const paths = generateTextPaths(lines, this.textWidth, this.textHeight)
-
-    if (this.config.timeOfDay === 'day') {
-      this.contrailState = createContrailState(paths)
-      this.config.sound.play('airplane-engine')
-    } else {
-      this.fireworksState = createFireworksState(paths)
-      this.config.sound.play('firework-burst')
-    }
+  render = (ctx: CanvasRenderingContext2D, width: number, height: number): void => {
+    paintSkyShow(ctx, this.totalTime, this.config.state, this.elapsed, width, height)
   }
 
-  render = (ctx: CanvasRenderingContext2D, width: number, height: number) => {
-    const palette = this.config.palette
-    const horizonY = height * 0.55
-    const shoreY = height * 0.65
-
-    clearCanvas(ctx, width, height, palette.skyTop)
-    drawSky(ctx, width, height, palette, horizonY)
-    drawWater(ctx, width, horizonY, shoreY, palette, this.elapsed)
-    drawSand(ctx, width, height, shoreY, palette)
-
-    // Two people on mat
-    const matX = width / 2 - 32
-    const matY = shoreY + (height - shoreY) * 0.3
-    drawMat(ctx, matX, matY, palette)
-    drawSittingCharacter(ctx, matX + 4, matY, 'self')
-    drawSittingCharacter(ctx, matX + 40, matY, this.config.companion)
-
-    // Update text position based on actual canvas size
-    this.textOffsetX = (width - this.textWidth) / 2
-    this.textOffsetY = height * 0.05
-
-    // Sky show effects
-    if (this.config.timeOfDay === 'day' && this.contrailState) {
-      drawContrail(ctx, this.contrailState, this.textOffsetX, this.textOffsetY)
-    }
-
-    if (this.config.timeOfDay === 'night' && this.fireworksState) {
-      drawFireworks(ctx, this.fireworksState)
-    }
-
-    // Buildup indicator
-    if (this.elapsed < BUILDUP_DURATION) {
-      const buildupProgress = this.elapsed / BUILDUP_DURATION
-      if (this.config.timeOfDay === 'day') {
-        const planeX = -50 + buildupProgress * (width * 0.3)
-        const planeY = height * 0.15
-        ctx.fillStyle = '#ffffff'
-        ctx.fillRect(Math.floor(planeX), Math.floor(planeY), 12, 4)
-        ctx.fillRect(Math.floor(planeX) + 2, Math.floor(planeY) - 4, 4, 12)
-      }
-    }
-  }
-
-  exit = () => {
-    this.config.sound.stop('airplane-engine')
-    this.config.sound.stop('firework-burst')
-  }
+  exit = (): void => {}
 }

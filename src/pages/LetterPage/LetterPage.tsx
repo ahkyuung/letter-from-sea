@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { decodeLetterParams } from '../../utils/urlParams'
 import { detectTimeOfDay } from '../../utils/dayNight'
-import { getPalette } from '../../rendering/palette'
+import { HAIR_COLORS } from '../../rendering/palette'
 import { GameLoop } from '../../engine/GameLoop'
 import { SceneManager } from '../../engine/SceneManager'
 import { InputManager } from '../../engine/InputManager'
@@ -10,11 +10,14 @@ import { SoundManager } from '../../engine/SoundManager'
 import { WalkingScene } from '../../scenes/WalkingScene'
 import { SitScene } from '../../scenes/SitScene'
 import { PullbackScene } from '../../scenes/PullbackScene'
-import { SkyShowScene } from '../../scenes/SkyShowScene'
+import { SkyShowScene, buildLetterShow } from '../../scenes/SkyShowScene'
 import { EndingScene } from '../../scenes/EndingScene'
 import { logLetterView } from '../../utils/logger'
 import type { TimeOfDay } from '../../types'
+import type { SceneState } from '../../scenes/sceneState'
 import './letterPage.css'
+
+const DEFAULT_HAIR = HAIR_COLORS.find(h => h.id === 'black') ?? HAIR_COLORS[0]
 
 export const LetterPage = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -40,7 +43,25 @@ export const LetterPage = () => {
     resize()
     window.addEventListener('resize', resize)
 
-    const palette = getPalette(timeOfDay)
+    const hair = HAIR_COLORS.find(h => h.id === params.hair) ?? DEFAULT_HAIR
+
+    // Build shared scene state
+    const state: SceneState = {
+      isDay: timeOfDay === 'day',
+      walkProgress: 0,
+      companion: {
+        gender: params.companion === 'male' ? 'male' : 'female',
+        hair,
+      },
+      you: {
+        gender: 'female',
+        hair: DEFAULT_HAIR,
+      },
+      letterShow: buildLetterShow(params.message),
+      letterAnimDuration: 6,
+      mode: 'auto',
+    }
+
     const input = new InputManager()
     const sound = new SoundManager()
     const sceneManager = new SceneManager()
@@ -56,30 +77,24 @@ export const LetterPage = () => {
     const walkingScene = new WalkingScene({
       input,
       sound,
-      palette,
-      companion: params.companion,
+      state,
       onComplete: () => sceneManager.transitionTo('sit'),
     })
 
     const sitScene = new SitScene({
       sound,
-      palette,
-      companion: params.companion,
+      state,
       onComplete: () => sceneManager.transitionTo('pullback'),
     })
 
     const pullbackScene = new PullbackScene({
-      palette,
-      companion: params.companion,
+      state,
       onComplete: () => sceneManager.transitionTo('skyshow'),
     })
 
     const skyShowScene = new SkyShowScene({
       sound,
-      palette,
-      companion: params.companion,
-      timeOfDay,
-      message: params.message,
+      state,
       onComplete: () => {
         sceneManager.transitionTo('ending')
         setShowEnding(true)
@@ -87,10 +102,7 @@ export const LetterPage = () => {
     })
 
     const endingScene = new EndingScene({
-      palette,
-      companion: params.companion,
-      timeOfDay,
-      message: params.message,
+      state,
       onReplay: () => {
         setShowEnding(false)
         sceneManager.transitionTo('walking')
