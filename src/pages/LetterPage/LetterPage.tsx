@@ -10,6 +10,7 @@ import { SoundManager } from '../../engine/SoundManager'
 import { WalkingScene } from '../../scenes/WalkingScene'
 import { SitScene } from '../../scenes/SitScene'
 import { PullbackScene } from '../../scenes/PullbackScene'
+import { SkyShowScene } from '../../scenes/SkyShowScene'
 import type { TimeOfDay } from '../../types'
 import './letterPage.css'
 
@@ -63,14 +64,24 @@ export const LetterPage = () => {
     const pullbackScene = new PullbackScene({
       palette,
       companion: params.companion,
+      onComplete: () => sceneManager.transitionTo('skyshow'),
+    })
+
+    const skyShowScene = new SkyShowScene({
+      sound,
+      palette,
+      companion: params.companion,
+      timeOfDay,
+      message: params.message,
       onComplete: () => {
-        console.log('Pullback complete — transition to skyshow')
+        console.log('Sky show complete — transition to ending')
       },
     })
 
     sceneManager.register(walkingScene)
     sceneManager.register(sitScene)
     sceneManager.register(pullbackScene)
+    sceneManager.register(skyShowScene)
     sceneManager.transitionTo('walking')
 
     const loop = new GameLoop(
