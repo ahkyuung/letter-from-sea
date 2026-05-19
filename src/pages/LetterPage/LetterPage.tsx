@@ -12,6 +12,7 @@ import { SitScene } from '../../scenes/SitScene'
 import { PullbackScene } from '../../scenes/PullbackScene'
 import { SkyShowScene } from '../../scenes/SkyShowScene'
 import { EndingScene } from '../../scenes/EndingScene'
+import { logLetterView } from '../../utils/logger'
 import type { TimeOfDay } from '../../types'
 import './letterPage.css'
 
@@ -28,6 +29,8 @@ export const LetterPage = () => {
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas || !params) return
+
+    logLetterView(params)
 
     const ctx = canvas.getContext('2d')!
     const resize = () => {
