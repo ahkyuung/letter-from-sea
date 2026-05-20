@@ -37,39 +37,32 @@ const normalizeMessage = (raw: string): string => {
 }
 
 export const InputPage = () => {
-  const [message, setMessage] = useState('')
-  const [companion, setCompanion] = useState<Companion>('female')
-  const [hair, setHair] = useState<HairColor>('black')
-  const [hairLength, setHairLength] = useState<HairLength>('short')
-  const [you, setYou] = useState<Companion>('female')
-  const [youHair, setYouHair] = useState<HairColor>('black')
-  const [youHairLength, setYouHairLength] = useState<HairLength>('short')
-  const [nickname, setNickname] = useState('')
-  const [companionNickname, setCompanionNickname] = useState('')
+  const [msg, setMsg] = useState('')
+  const [uGender, setUGender] = useState<Companion>('female')
+  const [uHair, setUHair] = useState<HairColor>('black')
+  const [uHairLen, setUHairLen] = useState<HairLength>('short')
+  const [uName, setUName] = useState('')
+  const [cGender, setCGender] = useState<Companion>('female')
+  const [cHair, setCHair] = useState<HairColor>('black')
+  const [cHairLen, setCHairLen] = useState<HairLength>('short')
+  const [cName, setCName] = useState('')
   const [screen, setScreen] = useState<'input' | 'result'>('input')
 
-  const charCount = toGraphemes(message.replace(/\n/g, '')).length
+  const charCount = toGraphemes(msg.replace(/\n/g, '')).length
   const isValid = charCount > 0 && charCount <= 8
 
   const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    setMessage(normalizeMessage(e.target.value))
+    setMsg(normalizeMessage(e.target.value))
   }
 
   const shareUrl = useMemo(() => {
     if (!isValid) return ''
     const params = encodeLetterParams({
-      message,
-      companion,
-      hair,
-      hairLength,
-      you,
-      youHair,
-      youHairLength,
-      nickname,
-      companionNickname,
+      msg, uGender, uHair, uHairLen, uName,
+      cGender, cHair, cHairLen, cName,
     })
     return `${window.location.origin}/letter${params}`
-  }, [message, companion, hair, hairLength, you, youHair, youHairLength, nickname, companionNickname, isValid])
+  }, [msg, uGender, uHair, uHairLen, uName, cGender, cHair, cHairLen, cName, isValid])
 
   const [copied, setCopied] = useState(false)
   const handleCopy = async () => {
@@ -115,7 +108,7 @@ export const InputPage = () => {
           <span className="pad-label">SAND PAD</span>
           <textarea
             className="sand-input"
-            value={message}
+            value={msg}
             onChange={handleChange}
             placeholder={'메시지'}
             rows={2}
@@ -131,12 +124,12 @@ export const InputPage = () => {
             <span className="label">성별</span>
             <div className="options">
               <button
-                className={`chip ${you === 'female' ? 'active' : ''}`}
-                onClick={() => setYou('female')}
+                className={`chip ${uGender === 'female' ? 'active' : ''}`}
+                onClick={() => setUGender('female')}
               >♀여</button>
               <button
-                className={`chip ${you === 'male' ? 'active' : ''}`}
-                onClick={() => setYou('male')}
+                className={`chip ${uGender === 'male' ? 'active' : ''}`}
+                onClick={() => setUGender('male')}
               >♂남</button>
             </div>
           </div>
@@ -146,8 +139,8 @@ export const InputPage = () => {
               {HAIR_COLORS.map(h => (
                 <button
                   key={`you-${h.id}`}
-                  className={`chip ${youHair === h.id ? 'active' : ''}`}
-                  onClick={() => setYouHair(h.id)}
+                  className={`chip ${uHair === h.id ? 'active' : ''}`}
+                  onClick={() => setUHair(h.id)}
                   title={h.name}
                 >
                   <span className="swatch" style={{ background: h.hi }} />
@@ -159,12 +152,12 @@ export const InputPage = () => {
             <span className="label">머리길이</span>
             <div className="options">
               <button
-                className={`chip ${youHairLength === 'short' ? 'active' : ''}`}
-                onClick={() => setYouHairLength('short')}
+                className={`chip ${uHairLen === 'short' ? 'active' : ''}`}
+                onClick={() => setUHairLen('short')}
               >단발</button>
               <button
-                className={`chip ${youHairLength === 'long' ? 'active' : ''}`}
-                onClick={() => setYouHairLength('long')}
+                className={`chip ${uHairLen === 'long' ? 'active' : ''}`}
+                onClick={() => setUHairLen('long')}
               >장발</button>
             </div>
           </div>
@@ -174,8 +167,8 @@ export const InputPage = () => {
               <input
                 className="nickname-input"
                 type="text"
-                value={nickname}
-                onChange={(e) => setNickname(e.target.value.slice(0, 6))}
+                value={uName}
+                onChange={(e) => setUName(e.target.value.slice(0, 6))}
                 placeholder="6자 이내"
                 maxLength={6}
               />
@@ -187,12 +180,12 @@ export const InputPage = () => {
             <span className="label">성별</span>
             <div className="options">
               <button
-                className={`chip ${companion === 'female' ? 'active' : ''}`}
-                onClick={() => setCompanion('female')}
+                className={`chip ${cGender === 'female' ? 'active' : ''}`}
+                onClick={() => setCGender('female')}
               >♀여</button>
               <button
-                className={`chip ${companion === 'male' ? 'active' : ''}`}
-                onClick={() => setCompanion('male')}
+                className={`chip ${cGender === 'male' ? 'active' : ''}`}
+                onClick={() => setCGender('male')}
               >♂남</button>
             </div>
           </div>
@@ -202,8 +195,8 @@ export const InputPage = () => {
               {HAIR_COLORS.map(h => (
                 <button
                   key={`comp-${h.id}`}
-                  className={`chip ${hair === h.id ? 'active' : ''}`}
-                  onClick={() => setHair(h.id)}
+                  className={`chip ${cHair === h.id ? 'active' : ''}`}
+                  onClick={() => setCHair(h.id)}
                   title={h.name}
                 >
                   <span className="swatch" style={{ background: h.hi }} />
@@ -215,12 +208,12 @@ export const InputPage = () => {
             <span className="label">머리길이</span>
             <div className="options">
               <button
-                className={`chip ${hairLength === 'short' ? 'active' : ''}`}
-                onClick={() => setHairLength('short')}
+                className={`chip ${cHairLen === 'short' ? 'active' : ''}`}
+                onClick={() => setCHairLen('short')}
               >단발</button>
               <button
-                className={`chip ${hairLength === 'long' ? 'active' : ''}`}
-                onClick={() => setHairLength('long')}
+                className={`chip ${cHairLen === 'long' ? 'active' : ''}`}
+                onClick={() => setCHairLen('long')}
               >장발</button>
             </div>
           </div>
@@ -230,8 +223,8 @@ export const InputPage = () => {
               <input
                 className="nickname-input"
                 type="text"
-                value={companionNickname}
-                onChange={(e) => setCompanionNickname(e.target.value.slice(0, 6))}
+                value={cName}
+                onChange={(e) => setCName(e.target.value.slice(0, 6))}
                 placeholder="6자 이내"
                 maxLength={6}
               />

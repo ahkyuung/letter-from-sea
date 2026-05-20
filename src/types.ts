@@ -18,14 +18,17 @@ export const HAIR_COLORS: HairColorDef[] = [
 ]
 
 export interface LetterParams {
-  message: string
-  companion: Companion
-  hair: HairColor
-  you: Companion
-  youHair: HairColor
-  youHairLength: HairLength
-  hairLength: HairLength
-  nickname: string
-  companionNickname: string
+  msg: string
+  // User (본인)
+  uGender: Companion
+  uHair: HairColor
+  uHairLen: HairLength
+  uName: string
+  // Companion (동행자)
+  cGender: Companion
+  cHair: HairColor
+  cHairLen: HairLength
+  cName: string
+  // Options
   time?: TimeOfDay
 }

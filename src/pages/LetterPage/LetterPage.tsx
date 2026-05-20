@@ -54,24 +54,24 @@ export const LetterPage = () => {
     const ctx = canvas.getContext('2d')!
     ctx.imageSmoothingEnabled = false
 
-    const companionHair = HAIR_COLORS.find(h => h.id === params.hair) ?? DEFAULT_HAIR
-    const youHair = HAIR_COLORS.find(h => h.id === params.youHair) ?? DEFAULT_HAIR
+    const cHair = HAIR_COLORS.find(h => h.id === params.cHair) ?? DEFAULT_HAIR
+    const uHair = HAIR_COLORS.find(h => h.id === params.uHair) ?? DEFAULT_HAIR
 
     const state: SceneState = {
       isDay: timeOfDay === 'day',
       walkProgress: 0,
       companion: {
-        gender: params.companion,
-        hair: companionHair,
-        hairLength: params.hairLength,
+        gender: params.cGender,
+        hair: cHair,
+        hairLength: params.cHairLen,
       },
       you: {
-        gender: params.you,
-        hair: youHair,
-        hairLength: params.youHairLength,
+        gender: params.uGender,
+        hair: uHair,
+        hairLength: params.uHairLen,
       },
-      nickname: params.nickname,
-      companionNickname: params.companionNickname,
+      nickname: params.uName,
+      companionNickname: params.cName,
       nicknamePos: { x: 0, y: 0, visible: false },
       companionNicknamePos: { x: 0, y: 0, visible: false },
       letterShow: null,
@@ -89,7 +89,7 @@ export const LetterPage = () => {
         // fallback wait
         await new Promise(r => setTimeout(r, 500))
       }
-      state.letterShow = buildLetterShow(params.message)
+      state.letterShow = buildLetterShow(params.msg)
     }
     buildShow()
 
@@ -197,20 +197,20 @@ export const LetterPage = () => {
       <canvas ref={canvasRef} className="pixel" />
 
       {/* Nickname DOM overlays — crisp text over pixelated canvas */}
-      {compPos?.visible && params.companionNickname && (
+      {compPos?.visible && params.cName && (
         <span
           className="nickname-label"
           style={{ left: compPos.x * SCALE, top: compPos.y * SCALE }}
         >
-          {params.companionNickname}
+          {params.cName}
         </span>
       )}
-      {youPos?.visible && params.nickname && (
+      {youPos?.visible && params.uName && (
         <span
           className="nickname-label"
           style={{ left: youPos.x * SCALE, top: youPos.y * SCALE }}
         >
-          {params.nickname}
+          {params.uName}
         </span>
       )}
 
