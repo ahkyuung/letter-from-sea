@@ -62,8 +62,6 @@ export const LetterPage = () => {
       you: {
         gender: params.companion === 'female' ? 'male' : 'female',
         hair: HAIR_COLORS.find(h => h.id === 'brown') ?? HAIR_COLORS[1],
-        shirt: '#7E6BB4',
-        shirtSh: '#4B3B7A',
       },
       letterShow: null,
       letterAnimDuration: 6,
