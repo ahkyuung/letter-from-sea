@@ -65,6 +65,7 @@ export const LetterPage = () => {
         hair: youHair,
       },
       nickname: params.nickname,
+      companionNickname: params.companionNickname,
       letterShow: null,
       letterAnimDuration: 6,
       mode: 'auto',

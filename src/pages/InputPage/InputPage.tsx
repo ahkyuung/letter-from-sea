@@ -38,6 +38,7 @@ export const InputPage = () => {
   const [you, setYou] = useState<Companion>('male')
   const [youHair, setYouHair] = useState<HairColor>('black')
   const [nickname, setNickname] = useState('')
+  const [companionNickname, setCompanionNickname] = useState('')
   const [screen, setScreen] = useState<'input' | 'result'>('input')
 
   const charCount = toGraphemes(message.replace(/\n/g, '')).length
@@ -56,9 +57,10 @@ export const InputPage = () => {
       you,
       youHair,
       nickname,
+      companionNickname,
     })
     return `${window.location.origin}/letter${params}`
-  }, [message, companion, hair, you, youHair, nickname, isValid])
+  }, [message, companion, hair, you, youHair, nickname, companionNickname, isValid])
 
   const [copied, setCopied] = useState(false)
   const handleCopy = async () => {
@@ -185,6 +187,19 @@ export const InputPage = () => {
                   <span className="swatch" style={{ background: h.hi }} />
                 </button>
               ))}
+            </div>
+          </div>
+          <div className="picker-row">
+            <span className="label">닉네임</span>
+            <div className="options">
+              <input
+                className="nickname-input"
+                type="text"
+                value={companionNickname}
+                onChange={(e) => setCompanionNickname(e.target.value.slice(0, 6))}
+                placeholder="6자 이내"
+                maxLength={6}
+              />
             </div>
           </div>
         </div>

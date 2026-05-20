@@ -95,13 +95,10 @@ const _paintCompanion = (
     dr(2, 8, 8, 1, hair.lo)
     dr(4, 8, 4, 1, skin)
   }
-  // Shoulders/torso
+  // Shoulders/torso (short sleeves)
   dr(0, 9, 12, 1, shirtSh)
-  dr(-1, 10, 14, 6, shirt)
-  dr(-1, 15, 14, 1, shirtSh)
-  // Arms hanging
-  dr(-1, 12, 1, 4, shirtSh)
-  dr(12, 12, 1, 4, shirtSh)
+  dr(-1, 10, 14, 5, shirt)     // rows 10-14: shirt body
+  dr(-1, 15, 14, 1, shirtSh)   // row 15: shirt hem
   // Lap into mat (pants color)
   dr(1, 16, 10, 3, pants)
   dr(1, 19, 10, 1, pantsSh)

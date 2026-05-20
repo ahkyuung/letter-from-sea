@@ -8,6 +8,7 @@ const baseParams = {
   you: 'male' as const,
   youHair: 'black' as const,
   nickname: '',
+  companionNickname: '',
 }
 
 describe('encodeLetterParams', () => {
@@ -54,7 +55,7 @@ describe('decodeLetterParams', () => {
     const result = decodeLetterParams(params)
     expect(result).toEqual({
       message: 'hello', companion: 'male', hair: 'black',
-      you: 'male', youHair: 'black', nickname: '', time: undefined,
+      you: 'male', youHair: 'black', nickname: '', companionNickname: '', time: undefined,
     })
   })
 

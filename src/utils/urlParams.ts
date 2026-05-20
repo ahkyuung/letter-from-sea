@@ -18,6 +18,9 @@ export const encodeLetterParams = (params: LetterParams): string => {
   if (params.nickname) {
     searchParams.set('nickname', params.nickname)
   }
+  if (params.companionNickname) {
+    searchParams.set('companionNickname', params.companionNickname)
+  }
   if (params.time) {
     searchParams.set('time', params.time)
   }
@@ -31,6 +34,7 @@ export const decodeLetterParams = (searchParams: URLSearchParams): LetterParams 
   const you = searchParams.get('you') || 'male'
   const youHair = searchParams.get('youHair') || 'black'
   const nickname = searchParams.get('nickname') || ''
+  const companionNickname = searchParams.get('companionNickname') || ''
   const time = searchParams.get('time')
 
   if (!message || !companion) return null
@@ -47,6 +51,7 @@ export const decodeLetterParams = (searchParams: URLSearchParams): LetterParams 
     you: you as Companion,
     youHair: youHair as HairColor,
     nickname,
+    companionNickname,
     time: (time as TimeOfDay) ?? undefined,
   }
 }

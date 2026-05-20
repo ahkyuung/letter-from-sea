@@ -15,6 +15,7 @@ export interface SceneState {
   companion: CompanionState
   you: CompanionState
   nickname: string
+  companionNickname: string
   letterShow: LetterShow | null
   letterAnimDuration: number
   mode: 'auto' | 'contrail' | 'firework' | 'drone' | 'balloon'

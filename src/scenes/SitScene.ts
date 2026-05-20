@@ -66,6 +66,7 @@ export class SitScene implements Scene {
       gender: state.companion.gender,
       hair: state.companion.hair,
     })
+    drawNickname(ctx, state.companionNickname, -1, matCenterX, matCenterY, 2.4)
 
     if (T > 0.15) {
       const youT = easeOut((T - 0.15) / 0.85)

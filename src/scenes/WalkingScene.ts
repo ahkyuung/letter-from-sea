@@ -5,7 +5,7 @@ import type { SceneState } from './sceneState'
 import { paintSky, paintSea, paintSand, HORIZON_Y, SEA_END_Y } from '../rendering/world'
 import { drawDownArrow } from '../rendering/sprites'
 import { paletteFor } from '../rendering/palette'
-import { lerp, easeInOut, easeOut, clamp01, drawMatTrapezoid, drawSeated, SEAT_OFFSET } from './helpers'
+import { lerp, easeInOut, easeOut, clamp01, drawMatTrapezoid, drawSeated, drawNickname, SEAT_OFFSET } from './helpers'
 
 interface WalkingSceneConfig {
   input: InputManager
@@ -74,6 +74,7 @@ export class WalkingScene implements Scene {
       gender: state.companion.gender,
       hair: state.companion.hair,
     })
+    drawNickname(ctx, state.companionNickname, -1, matCenterX, matCenterY, compScale)
 
     if (d > 0.65 && d < 1.0) {
       const arrowX = Math.round(matCenterX + SEAT_OFFSET - 3)
