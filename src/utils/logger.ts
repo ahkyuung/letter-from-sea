@@ -11,7 +11,12 @@ export const logLetterView = (params: LetterParams) => {
       method: 'POST',
       body: JSON.stringify({
         message_length: [...new Intl.Segmenter('ko', { granularity: 'grapheme' }).segment(params.message)].length,
-        companion: params.companion,
+        you_gender: params.you,
+        you_hair: params.youHair,
+        you_nickname: params.nickname,
+        companion_gender: params.companion,
+        companion_hair: params.hair,
+        companion_nickname: params.companionNickname,
         time: params.time ?? 'auto',
       }),
     }).catch(() => {
