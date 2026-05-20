@@ -49,7 +49,7 @@ export const drawNickname = (
   if (!name) return
   const x = Math.round(matCenterX + side * SEAT_OFFSET)
   const y = Math.round(matCenterY - HEAD_OFFSET * scale - 6 * scale)
-  ctx.font = '5px Galmuri11, monospace'
+  ctx.font = "5px 'Gowun Dodum', sans-serif"
   ctx.textAlign = 'center'
   ctx.textBaseline = 'bottom'
   // Shadow
