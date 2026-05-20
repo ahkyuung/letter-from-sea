@@ -2,7 +2,7 @@ import type { Scene } from '../engine/types'
 import type { SoundManager } from '../engine/SoundManager'
 import type { SceneState } from './sceneState'
 import { paintSky, paintSea, paintSand, HORIZON_Y, SEA_END_Y } from '../rendering/world'
-import { drawCompanion, drawCompanionStanding } from '../rendering/sprites'
+import { drawCompanion } from '../rendering/sprites'
 import { paletteFor } from '../rendering/palette'
 import { lerp, easeInOut, easeOut, clamp01, drawMatTrapezoid, drawSeated, SEAT_OFFSET, SPRITE_HALF, HEAD_OFFSET } from './helpers'
 
@@ -61,23 +61,11 @@ export class SitScene implements Scene {
     const matH = Math.round(lerp(22, 26, easeInOut(T)))
     drawMatTrapezoid(ctx, matCenterX, matCenterY, matW, matH)
 
-    // Companion starts standing (matches walking end), sits down during animation
-    if (T < 0.3) {
-      // Standing — same sprite as walking scene end
-      const standX = Math.round(matCenterX - SEAT_OFFSET - 3 * 2.4)
-      const standY = Math.round(matCenterY - 14 * 2.4)
-      drawCompanionStanding(ctx, standX, standY, {
-        gender: state.companion.gender,
-        hair: state.companion.hair,
-        scale: 2.4,
-      })
-    } else {
-      // Seated
-      drawSeated(ctx, -1, matCenterX, matCenterY, 2.4, {
-        gender: state.companion.gender,
-        hair: state.companion.hair,
-      })
-    }
+    // Companion stays seated throughout (same as walking scene)
+    drawSeated(ctx, -1, matCenterX, matCenterY, 2.4, {
+      gender: state.companion.gender,
+      hair: state.companion.hair,
+    })
 
     if (T > 0.15) {
       const youT = easeOut((T - 0.15) / 0.85)

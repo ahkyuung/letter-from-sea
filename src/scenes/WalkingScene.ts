@@ -3,9 +3,9 @@ import type { InputManager } from '../engine/InputManager'
 import type { SoundManager } from '../engine/SoundManager'
 import type { SceneState } from './sceneState'
 import { paintSky, paintSea, paintSand, HORIZON_Y, SEA_END_Y } from '../rendering/world'
-import { drawCompanionStanding, drawDownArrow } from '../rendering/sprites'
+import { drawDownArrow } from '../rendering/sprites'
 import { paletteFor } from '../rendering/palette'
-import { lerp, easeInOut, easeOut, clamp01, drawMatTrapezoid, SEAT_OFFSET } from './helpers'
+import { lerp, easeInOut, easeOut, clamp01, drawMatTrapezoid, drawSeated, SEAT_OFFSET } from './helpers'
 
 interface WalkingSceneConfig {
   input: InputManager
@@ -68,14 +68,11 @@ export class WalkingScene implements Scene {
 
     drawMatTrapezoid(ctx, matCenterX, matCenterY, matW, matH)
 
-    // Same standing sprite throughout entire walk — no sprite swap
+    // Companion is already sitting on the mat — use seated sprite throughout
     const compScale = lerp(0.5, 2.4, easeOut(d))
-    const standX = Math.round(matCenterX - SEAT_OFFSET - 3 * compScale)
-    const standY = Math.round(matCenterY - 14 * compScale)
-    drawCompanionStanding(ctx, standX, standY, {
+    drawSeated(ctx, -1, matCenterX, matCenterY, compScale, {
       gender: state.companion.gender,
       hair: state.companion.hair,
-      scale: compScale,
     })
 
     if (d > 0.65 && d < 1.0) {
