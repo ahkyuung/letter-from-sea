@@ -85,16 +85,16 @@ const _paintCompanion = (
   dr(0, 2, 12, 5, hair.hi)
   dr(0, 7, 12, 1, hair.lo)
   if (gender === 'female') {
-    // Long hair flowing down the back
-    dr(0, 8, 12, 4, hair.hi)    // rows 8-11: full width hair
-    dr(1, 12, 10, 3, hair.hi)   // rows 12-14: slightly narrower
-    dr(2, 15, 8, 1, hair.lo)    // row 15: tapered dark end
+    // Long hair covers neck completely
+    dr(0, 8, 12, 1, hair.hi)
+    dr(1, 9, 10, 4, hair.hi)
+    dr(2, 13, 8, 2, hair.hi)
+    dr(3, 15, 6, 1, hair.lo)
   } else {
-    // Short cropped hair
+    // Short cropped hair — neck visible
     dr(2, 8, 8, 1, hair.lo)
+    dr(4, 8, 4, 1, skin)
   }
-  // Neck
-  dr(4, 8, 4, 1, skin)
   // Shoulders/torso
   dr(0, 9, 12, 1, shirtSh)
   dr(-1, 10, 14, 6, shirt)
