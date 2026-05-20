@@ -85,7 +85,7 @@ const _paintCompanion = (
   dr(0, 2, 12, 5, hair.hi)
   if (gender === 'female') {
     // Long hair covers neck completely
-    dr(0, 7, 12, 1, hair.lo)
+    dr(0, 7, 12, 1, hair.hi)
     dr(0, 8, 12, 1, hair.hi)
     dr(1, 9, 10, 4, hair.hi)
     dr(2, 13, 8, 2, hair.hi)
