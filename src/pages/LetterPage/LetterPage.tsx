@@ -84,7 +84,7 @@ export const LetterPage = () => {
     // Build letter show after Galmuri font is confirmed loaded
     const buildShow = async () => {
       try {
-        await document.fonts.load("32px 'Poor Story'")
+        await document.fonts.load("24px 'Poor Story'")
       } catch {
         // fallback wait
         await new Promise(r => setTimeout(r, 500))
