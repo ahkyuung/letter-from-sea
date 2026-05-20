@@ -301,44 +301,6 @@ export const LetterPage = () => {
             </button>
             <button
               className="btn outline"
-              onClick={async () => {
-                const canvas = canvasRef.current
-                if (!canvas) return
-                try {
-                  const stream = canvas.captureStream(30)
-                  const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' })
-                  const chunks: Blob[] = []
-                  recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data) }
-                  recorder.onstop = () => {
-                    const blob = new Blob(chunks, { type: 'video/webm' })
-                    const url = URL.createObjectURL(blob)
-                    const a = document.createElement('a')
-                    a.href = url
-                    a.download = 'letter-from-sea.webm'
-                    a.click()
-                    URL.revokeObjectURL(url)
-                  }
-                  // Replay and record
-                  setShowEnding(false)
-                  if (stateRef.current) stateRef.current.walkProgress = 1
-                  sceneManagerRef.current?.transitionTo('sit')
-                  setPhase('sitting')
-                  recorder.start()
-                  // Stop after sit+pullback+skyshow (~16s)
-                  setTimeout(() => {
-                    recorder.stop()
-                    setShowEnding(true)
-                    setPhase('ending')
-                  }, 16000)
-                } catch {
-                  alert('이 브라우저에서는 영상 녹화를 지원하지 않습니다.')
-                }
-              }}
-            >
-              ⬇ Mp4 다운로드
-            </button>
-            <button
-              className="btn outline"
               onClick={() => { window.location.href = '/' }}
             >
               편지 보내기
