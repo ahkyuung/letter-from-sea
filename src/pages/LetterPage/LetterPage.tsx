@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useCallback } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { decodeLetterParams } from '../../utils/urlParams'
 import { detectTimeOfDay } from '../../utils/dayNight'
-import { HAIR_COLORS } from '../../rendering/palette'
+import { W, H, HAIR_COLORS } from '../../rendering/palette'
 import { GameLoop } from '../../engine/GameLoop'
 import { SceneManager } from '../../engine/SceneManager'
 import { InputManager } from '../../engine/InputManager'
@@ -19,6 +19,9 @@ import './letterPage.css'
 
 const DEFAULT_HAIR = HAIR_COLORS.find(h => h.id === 'black') ?? HAIR_COLORS[0]
 
+const isTouchDevice = () =>
+  'ontouchstart' in window || navigator.maxTouchPoints > 0
+
 export const LetterPage = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [searchParams] = useSearchParams()
@@ -26,8 +29,14 @@ export const LetterPage = () => {
   const [timeOfDay, setTimeOfDay] = useState<TimeOfDay>(
     () => params?.time ?? detectTimeOfDay(),
   )
+  const [phase, setPhase] = useState<string>('walking')
   const [showEnding, setShowEnding] = useState(false)
   const sceneManagerRef = useRef<SceneManager | null>(null)
+  const stateRef = useRef<SceneState | null>(null)
+  const isTouch = isTouchDevice()
+  const heldRef = useRef(false)
+
+  const setHeld = useCallback((v: boolean) => { heldRef.current = v }, [])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -35,31 +44,42 @@ export const LetterPage = () => {
 
     logLetterView(params)
 
+    // Logical pixel canvas — displayed at 3x with pixelated rendering
+    canvas.width = W
+    canvas.height = H
     const ctx = canvas.getContext('2d')!
-    const resize = () => {
-      canvas.width = window.innerWidth
-      canvas.height = window.innerHeight
-    }
-    resize()
-    window.addEventListener('resize', resize)
+    ctx.imageSmoothingEnabled = false
 
     const hair = HAIR_COLORS.find(h => h.id === params.hair) ?? DEFAULT_HAIR
 
-    // Build shared scene state
     const state: SceneState = {
       isDay: timeOfDay === 'day',
       walkProgress: 0,
       companion: {
-        gender: params.companion === 'male' ? 'male' : 'female',
+        gender: params.companion,
         hair,
       },
       you: {
-        gender: 'female',
-        hair: DEFAULT_HAIR,
+        gender: params.companion === 'female' ? 'male' : 'female',
+        hair: HAIR_COLORS.find(h => h.id === 'brown') ?? HAIR_COLORS[1],
+        shirt: '#7E6BB4',
+        shirtSh: '#4B3B7A',
       },
-      letterShow: buildLetterShow(params.message),
+      letterShow: null,
       letterAnimDuration: 6,
       mode: 'auto',
+    }
+
+    stateRef.current = state
+
+    // Build letter show after fonts load
+    const buildShow = () => {
+      state.letterShow = buildLetterShow(params.message)
+    }
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(buildShow)
+    } else {
+      setTimeout(buildShow, 200)
     }
 
     const input = new InputManager()
@@ -69,27 +89,41 @@ export const LetterPage = () => {
 
     input.attach()
 
+    // Touch handling on canvas
     const onTouchStart = () => input.setTouchActive(true)
     const onTouchEnd = () => input.setTouchActive(false)
     canvas.addEventListener('touchstart', onTouchStart)
     canvas.addEventListener('touchend', onTouchEnd)
 
+    const gotoPhase = (p: string) => {
+      setPhase(p)
+    }
+
     const walkingScene = new WalkingScene({
       input,
       sound,
       state,
-      onComplete: () => sceneManager.transitionTo('sit'),
+      onComplete: () => {
+        sceneManager.transitionTo('sit')
+        gotoPhase('sitting')
+      },
     })
 
     const sitScene = new SitScene({
       sound,
       state,
-      onComplete: () => sceneManager.transitionTo('pullback'),
+      onComplete: () => {
+        sceneManager.transitionTo('pullback')
+        gotoPhase('pullback')
+      },
     })
 
     const pullbackScene = new PullbackScene({
       state,
-      onComplete: () => sceneManager.transitionTo('skyshow'),
+      onComplete: () => {
+        sceneManager.transitionTo('skyshow')
+        gotoPhase('skyshow')
+      },
     })
 
     const skyShowScene = new SkyShowScene({
@@ -97,6 +131,7 @@ export const LetterPage = () => {
       state,
       onComplete: () => {
         sceneManager.transitionTo('ending')
+        gotoPhase('ending')
         setShowEnding(true)
       },
     })
@@ -105,7 +140,9 @@ export const LetterPage = () => {
       state,
       onReplay: () => {
         setShowEnding(false)
+        state.walkProgress = 0
         sceneManager.transitionTo('walking')
+        gotoPhase('walking')
       },
     })
 
@@ -118,7 +155,7 @@ export const LetterPage = () => {
 
     const loop = new GameLoop(
       (dt) => sceneManager.update(dt),
-      () => sceneManager.render(ctx, canvas.width, canvas.height),
+      () => sceneManager.render(ctx, W, H),
     )
     loop.start()
 
@@ -126,7 +163,6 @@ export const LetterPage = () => {
       loop.stop()
       input.detach()
       sound.stopAll()
-      window.removeEventListener('resize', resize)
       canvas.removeEventListener('touchstart', onTouchStart)
       canvas.removeEventListener('touchend', onTouchEnd)
     }
@@ -142,28 +178,69 @@ export const LetterPage = () => {
   }
 
   return (
-    <div className="letter-page">
-      <canvas ref={canvasRef} className="letter-canvas" />
+    <div className="stage">
+      <canvas ref={canvasRef} className="pixel" />
+
+      {/* Time toggle */}
       <button
         className="time-toggle"
-        onClick={() => setTimeOfDay((t) => (t === 'day' ? 'night' : 'day'))}
+        onClick={() => setTimeOfDay(t => t === 'day' ? 'night' : 'day')}
       >
-        {timeOfDay === 'day' ? '🌙' : '☀️'}
+        <span className="dot" style={{ background: timeOfDay === 'day' ? '#FBE4A1' : '#7AD7FF' }} />
+        {timeOfDay === 'day' ? 'DAY' : 'NIGHT'}
       </button>
+
+      {/* Walking overlay */}
+      {phase === 'walking' && (
+        <div className="scene-overlay">
+          {!isTouch && (
+            <div className="walk-hint">
+              <kbd>W</kbd> 또는 <kbd>↑</kbd> 를 눌러 걷기
+            </div>
+          )}
+          {isTouch && (
+            <button
+              className="walk-btn"
+              onTouchStart={(e) => { e.preventDefault(); setHeld(true) }}
+              onTouchEnd={(e) => { e.preventDefault(); setHeld(false) }}
+              onMouseDown={() => setHeld(true)}
+              onMouseUp={() => setHeld(false)}
+              onMouseLeave={() => setHeld(false)}
+            >
+              ↑ 걷기
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Ending overlay */}
       {showEnding && (
-        <div className="ending-overlay">
-          <button
-            className="ending-btn"
-            onClick={() => {
-              setShowEnding(false)
-              sceneManagerRef.current?.transitionTo('walking')
-            }}
-          >
-            다시보기
-          </button>
-          <button className="ending-btn ending-btn--secondary">
-            영상 출력하기
-          </button>
+        <div className="ending">
+          <div className="stack">
+            <button
+              className="btn light"
+              onClick={() => {
+                setShowEnding(false)
+                if (stateRef.current) stateRef.current.walkProgress = 0
+                sceneManagerRef.current?.transitionTo('walking')
+                setPhase('walking')
+              }}
+            >
+              다시 보기
+            </button>
+            <button
+              className="btn outline"
+              onClick={() => alert('mp4 export — 추후 구현')}
+            >
+              영상 출력하기
+            </button>
+            <button
+              className="btn outline"
+              onClick={() => { window.location.href = '/' }}
+            >
+              메시지 바꾸기
+            </button>
+          </div>
         </div>
       )}
     </div>

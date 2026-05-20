@@ -1,63 +1,143 @@
 import { useState, useMemo } from 'react'
-import { SandCanvas } from './SandCanvas'
-import { CompanionPicker } from './CompanionPicker'
-import { TimeToggle } from './TimeToggle'
-import { ShareSheet } from './ShareSheet'
+import { HAIR_COLORS } from '../../rendering/palette'
 import { encodeLetterParams } from '../../utils/urlParams'
-import { validateMessage } from '../../utils/textLayout'
-import type { Companion, HairColor, TimeOfDay } from '../../types'
+import type { Companion, HairColor } from '../../types'
 import './inputPage.css'
+
+const normalizeMessage = (raw: string): string => {
+  raw = (raw || '').replace(/\r/g, '')
+  const userLines = raw.split('\n')
+  let line1 = userLines[0] || ''
+  let line2 = userLines[1] || ''
+  if ([...line1].length > 4) {
+    const arr = [...line1]
+    line1 = arr.slice(0, 4).join('')
+    line2 = arr.slice(4).join('') + line2
+  }
+  const arr2 = [...line2]
+  if (arr2.length > 4) line2 = arr2.slice(0, 4).join('')
+  return line2 ? `${line1}\n${line2}` : line1
+}
 
 export const InputPage = () => {
   const [message, setMessage] = useState('')
   const [companion, setCompanion] = useState<Companion>('female')
-  const [time, setTime] = useState<TimeOfDay | 'auto'>('auto')
-  const [showShare, setShowShare] = useState(false)
+  const [hair, setHair] = useState<HairColor>('black')
+  const [screen, setScreen] = useState<'input' | 'result'>('input')
 
-  const isValid = validateMessage(message)
+  const charCount = [...message.replace(/\n/g, '')].length
+  const isValid = charCount > 0 && charCount <= 8
+
+  const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    setMessage(normalizeMessage(e.target.value))
+  }
 
   const shareUrl = useMemo(() => {
     if (!isValid) return ''
     const params = encodeLetterParams({
       message,
       companion,
-      hair: 'black' as HairColor,
-      time: time === 'auto' ? undefined : time,
+      hair,
     })
     return `${window.location.origin}/letter${params}`
-  }, [message, companion, time, isValid])
+  }, [message, companion, hair, isValid])
 
-  const handleCreate = () => {
-    if (!isValid) return
-    setShowShare(true)
+  const [copied, setCopied] = useState(false)
+  const handleCopy = async () => {
+    await navigator.clipboard.writeText(shareUrl)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 1600)
   }
 
-  if (showShare) {
+  if (screen === 'result') {
     return (
-      <div className="input-page">
-        <ShareSheet url={shareUrl} />
-        <button className="back-btn" onClick={() => setShowShare(false)}>
-          다시 수정하기
-        </button>
+      <div className="stage input-bg">
+        <div className="result-scene">
+          <button className="back-arrow" onClick={() => setScreen('input')}>←</button>
+          <div className="seal">✉</div>
+          <h2>이 URL을 보내세요</h2>
+          <p>받는 사람이 링크로 들어가면<br/>바닷가 영상편지가 재생됩니다.</p>
+          <div className="url-box">
+            <span className="url">{shareUrl}</span>
+          </div>
+          <div className="result-actions">
+            <button className="btn primary" onClick={handleCopy}>
+              {copied ? '✓ 복사됨' : '🔗 URL 복사'}
+            </button>
+          </div>
+          <a className="btn ghost" href={`/letter${shareUrl.split('/letter')[1] ?? ''}`}>
+            영상 미리보기 ▸
+          </a>
+        </div>
       </div>
     )
   }
 
   return (
-    <div className="input-page">
-      <h1 className="input-title">바다에서 전하는 글씨</h1>
-      <SandCanvas onMessageChange={setMessage} />
-      <div className="input-controls">
-        <CompanionPicker value={companion} onChange={setCompanion} />
-        <TimeToggle value={time} onChange={setTime} />
+    <div className="stage input-bg">
+      <div className="input-scene">
+        <div className="eyebrow">letter sea</div>
+        <h1>{'바다에게 전할\n한마디.'}</h1>
+        <div className="lede">
+          모래사장에 새겨주세요. 두 줄, 네 글자씩.<br/>
+          한글·영문·이모지 모두 됩니다.
+        </div>
+
+        <div className="sand-pad">
+          <span className="pad-label">SAND PAD</span>
+          <textarea
+            className="sand-input"
+            value={message}
+            onChange={handleChange}
+            placeholder={'메시지'}
+            rows={2}
+            spellCheck={false}
+            autoCapitalize="off"
+          />
+          <span className="pad-hint">{charCount}/8</span>
+        </div>
+
+        <div className="pickers">
+          <div className="picker-row">
+            <span className="label">동행자</span>
+            <div className="options">
+              <button
+                className={`chip ${companion === 'female' ? 'active' : ''}`}
+                onClick={() => setCompanion('female')}
+              >♀여</button>
+              <button
+                className={`chip ${companion === 'male' ? 'active' : ''}`}
+                onClick={() => setCompanion('male')}
+              >♂남</button>
+            </div>
+          </div>
+          <div className="picker-row">
+            <span className="label">머리색</span>
+            <div className="options">
+              {HAIR_COLORS.map(h => (
+                <button
+                  key={h.id}
+                  className={`chip ${hair === h.id ? 'active' : ''}`}
+                  onClick={() => setHair(h.id)}
+                  title={h.name}
+                >
+                  <span className="swatch" style={{ background: h.hi }} />
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="actions">
+          <button
+            className="btn primary"
+            disabled={!isValid}
+            onClick={() => setScreen('result')}
+          >
+            모래에 새기기 →
+          </button>
+        </div>
       </div>
-      <button
-        className="create-btn"
-        disabled={!isValid}
-        onClick={handleCreate}
-      >
-        편지 만들기
-      </button>
     </div>
   )
 }
