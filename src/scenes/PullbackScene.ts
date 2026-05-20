@@ -2,7 +2,7 @@ import type { Scene } from '../engine/types'
 import type { SceneState } from './sceneState'
 import { paintSky, paintSea, paintSand, HORIZON_Y, HORIZON_Y_FAR } from '../rendering/world'
 import { paletteFor } from '../rendering/palette'
-import { lerp, easeInOut, clamp01, drawMatTrapezoid, drawSeated, getNicknamePos } from './helpers'
+import { lerp, easeInOut, clamp01, drawMatTrapezoid, drawSeated } from './helpers'
 
 const PULLBACK_DURATION = 3
 
@@ -66,14 +66,14 @@ export class PullbackScene implements Scene {
       gender: state.companion.gender,
       hair: state.companion.hair,
     })
-    state.companionNicknamePos = { ...getNicknamePos(-1, matCenterX, matCenterY, figScale), visible: true }
+    state.companionNicknamePos = { x: 0, y: 0, visible: false }
     drawSeated(ctx, +1, matCenterX, matCenterY, figScale, {
       gender: state.you.gender,
       hair: state.you.hair,
       shirt: state.you.shirt,
       shirtSh: state.you.shirtSh,
     })
-    state.nicknamePos = { ...getNicknamePos(+1, matCenterX, matCenterY, figScale), visible: true }
+    state.nicknamePos = { x: 0, y: 0, visible: false }
   }
 
   exit = (): void => {}

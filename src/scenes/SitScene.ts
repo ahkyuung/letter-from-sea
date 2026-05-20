@@ -4,7 +4,7 @@ import type { SceneState } from './sceneState'
 import { paintSky, paintSea, paintSand, HORIZON_Y, SEA_END_Y } from '../rendering/world'
 import { drawCompanion } from '../rendering/sprites'
 import { paletteFor } from '../rendering/palette'
-import { lerp, easeInOut, easeOut, clamp01, drawMatTrapezoid, drawSeated, getNicknamePos, SEAT_OFFSET, SPRITE_HALF, HEAD_OFFSET } from './helpers'
+import { lerp, easeInOut, easeOut, clamp01, drawMatTrapezoid, drawSeated, SEAT_OFFSET, SPRITE_HALF, HEAD_OFFSET } from './helpers'
 
 const SIT_DURATION = 4
 
@@ -66,7 +66,7 @@ export class SitScene implements Scene {
       gender: state.companion.gender,
       hair: state.companion.hair,
     })
-    state.companionNicknamePos = { ...getNicknamePos(-1, matCenterX, matCenterY, 2.4), visible: true }
+    state.companionNicknamePos = { x: 0, y: 0, visible: false }
 
     if (T > 0.15) {
       const youT = easeOut((T - 0.15) / 0.85)
@@ -80,7 +80,7 @@ export class SitScene implements Scene {
         shirtSh: state.you.shirtSh,
         scale: 2.4,
       })
-      state.nicknamePos = { ...getNicknamePos(+1, matCenterX, matCenterY - yOffset, 2.4), visible: true }
+      state.nicknamePos = { x: 0, y: 0, visible: false }
     }
   }
 
