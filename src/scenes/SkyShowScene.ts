@@ -395,6 +395,7 @@ export const paintSkyShow = (ctx: CanvasRenderingContext2D, t: number, state: Sc
 interface SkyShowSceneConfig {
   sound: SoundManager
   state: SceneState
+  onSkyEvent?: () => void
   onComplete: () => void
 }
 
@@ -403,6 +404,7 @@ export class SkyShowScene implements Scene {
   private elapsed = 0
   private totalTime = 0
   private completed = false
+  private skyEventFired = false
   private config: SkyShowSceneConfig
 
   constructor(config: SkyShowSceneConfig) {
@@ -413,6 +415,7 @@ export class SkyShowScene implements Scene {
     this.elapsed = 0
     this.totalTime = 0
     this.completed = false
+    this.skyEventFired = false
   }
 
   update = (dt: number): void => {
@@ -421,6 +424,13 @@ export class SkyShowScene implements Scene {
     this.totalTime += dt
     const state = this.config.state
     const buildup = 3
+
+    // Night firework: rocket starts climbing at buildup progress 0.4 (~1.2s)
+    if (!this.skyEventFired && this.elapsed >= buildup * 0.4) {
+      this.skyEventFired = true
+      this.config.onSkyEvent?.()
+    }
+
     const drawDur = state.letterAnimDuration || 6
     const totalDur = buildup + drawDur + 0.4
     if (this.elapsed >= totalDur && !this.completed) {

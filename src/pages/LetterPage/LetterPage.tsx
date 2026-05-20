@@ -32,10 +32,12 @@ export const LetterPage = () => {
   )
   const [phase, setPhase] = useState<string>('walking')
   const [showEnding, setShowEnding] = useState(false)
+  const [muted, setMuted] = useState(true)
   const sceneManagerRef = useRef<SceneManager | null>(null)
   const stateRef = useRef<SceneState | null>(null)
   const isTouch = isTouchDevice()
   const inputRef = useRef<InputManager | null>(null)
+  const soundRef = useRef<SoundManager | null>(null)
   const loggedRef = useRef(false)
 
   useEffect(() => {
@@ -103,6 +105,8 @@ export const LetterPage = () => {
     const input = new InputManager()
     inputRef.current = input
     const sound = new SoundManager()
+    sound.setMuted(true)  // start muted until user opts in
+    soundRef.current = sound
     const sceneManager = new SceneManager()
     sceneManagerRef.current = sceneManager
 
@@ -113,6 +117,9 @@ export const LetterPage = () => {
     const onTouchEnd = () => input.setTouchActive(false)
     canvas.addEventListener('touchstart', onTouchStart)
     canvas.addEventListener('touchend', onTouchEnd)
+
+    const walkTrigger = state.isDay ? 'day-walk' : 'night-walk' as const
+    const writeTrigger = state.isDay ? 'day-write' : 'night-write' as const
 
     const gotoPhase = (p: string) => {
       setPhase(p)
@@ -128,6 +135,9 @@ export const LetterPage = () => {
       },
     })
 
+    // Walk sound will start when user unmutes
+    // Walk keeps playing through sit & pullback, switches to write at skyshow
+
     const sitScene = new SitScene({
       sound,
       state,
@@ -140,6 +150,11 @@ export const LetterPage = () => {
     const pullbackScene = new PullbackScene({
       state,
       onComplete: () => {
+        // Day: switch to write immediately at skyshow start (airplane enters)
+        if (state.isDay) {
+          sound.stop(walkTrigger)
+          sound.play(writeTrigger)
+        }
         sceneManager.transitionTo('skyshow')
         gotoPhase('skyshow')
       },
@@ -148,6 +163,13 @@ export const LetterPage = () => {
     const skyShowScene = new SkyShowScene({
       sound,
       state,
+      onSkyEvent: () => {
+        // Night: switch to write when firework rockets start launching
+        if (!state.isDay) {
+          sound.stop(walkTrigger)
+          sound.play(writeTrigger)
+        }
+      },
       onComplete: () => {
         sceneManager.transitionTo('ending')
         gotoPhase('ending')
@@ -160,6 +182,8 @@ export const LetterPage = () => {
       onReplay: () => {
         setShowEnding(false)
         state.walkProgress = 0
+        sound.stopAll()
+        sound.play(walkTrigger, true)
         sceneManager.transitionTo('walking')
         gotoPhase('walking')
       },
@@ -224,6 +248,30 @@ export const LetterPage = () => {
           {params.uName}
         </span>
       )}
+
+      {/* Sound toggle */}
+      <button
+        className="sound-toggle"
+        onClick={() => {
+          const sound = soundRef.current
+          if (!sound) return
+          const nowMuted = sound.toggleMute()
+          setMuted(nowMuted)
+          if (!nowMuted) {
+            // Start the right sound for current phase
+            const isDay = stateRef.current?.isDay ?? true
+            const walkT = isDay ? 'day-walk' : 'night-walk' as const
+            const writeT = isDay ? 'day-write' : 'night-write' as const
+            if (phase === 'walking' || phase === 'sitting' || phase === 'pullback') {
+              if (!sound.isPlaying(walkT)) sound.play(walkT, true)
+            } else if (phase === 'skyshow') {
+              if (!sound.isPlaying(writeT)) sound.play(writeT)
+            }
+          }
+        }}
+      >
+        {muted ? '🔇' : '🔊'}
+      </button>
 
       {/* Day/Night segmented toggle */}
       <div className="time-segment">
