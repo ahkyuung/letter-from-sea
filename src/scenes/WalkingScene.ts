@@ -4,6 +4,7 @@ import type { SoundManager } from '../engine/SoundManager'
 import type { SceneState } from './sceneState'
 import { paintSky, paintSea, paintSand, HORIZON_Y, SEA_END_Y } from '../rendering/world'
 import { drawCompanionStanding, drawDownArrow } from '../rendering/sprites'
+import { drawSeated } from './helpers'
 import { paletteFor } from '../rendering/palette'
 import { lerp, easeInOut, easeOut, clamp01, drawMatTrapezoid, SEAT_OFFSET } from './helpers'
 
@@ -70,14 +71,22 @@ export class WalkingScene implements Scene {
 
     const compScale = lerp(0.5, 2.4, easeOut(d))
 
-    // Keep standing sprite throughout the entire walk — no sprite swap
-    const standX = Math.round(matCenterX - SEAT_OFFSET - 3 * compScale)
-    const standY = Math.round(matCenterY - 14 * compScale)
-    drawCompanionStanding(ctx, standX, standY, {
-      gender: state.companion.gender,
-      hair: state.companion.hair,
-      scale: compScale,
-    })
+    if (d < 0.55) {
+      // Far away — standing sprite (small, change less noticeable)
+      const standX = Math.round(matCenterX - SEAT_OFFSET - 3 * compScale)
+      const standY = Math.round(matCenterY - 14 * compScale)
+      drawCompanionStanding(ctx, standX, standY, {
+        gender: state.companion.gender,
+        hair: state.companion.hair,
+        scale: compScale,
+      })
+    } else {
+      // Close — seated sprite (matches SitScene, no jump at transition)
+      drawSeated(ctx, -1, matCenterX, matCenterY, compScale, {
+        gender: state.companion.gender,
+        hair: state.companion.hair,
+      })
+    }
 
     if (d > 0.65 && d < 1.0) {
       const arrowX = Math.round(matCenterX + SEAT_OFFSET - 3)
