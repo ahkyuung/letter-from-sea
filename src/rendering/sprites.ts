@@ -85,10 +85,18 @@ const _paintCompanion = (
   dr(0, 2, 12, 5, hair.hi)
   dr(0, 7, 12, 1, hair.lo)
   if (gender === 'female') {
+    // Long hair flowing down the back and sides
     dr(1, 8, 10, 5, hair.hi)
     dr(2, 13, 8, 2, hair.hi)
     dr(3, 15, 6, 1, hair.lo)
+    // Side hair hanging alongside body
+    dr(-1, 4, 1, 12, hair.hi)
+    dr(-2, 6, 1, 8, hair.hi)
+    dr(12, 4, 1, 12, hair.hi)
+    dr(13, 6, 1, 8, hair.hi)
   } else {
+    // Short cropped hair — just the back edge
+    dr(1, 7, 10, 1, hair.lo)
     dr(2, 8, 8, 1, hair.lo)
   }
   // Neck
@@ -120,10 +128,13 @@ const _paintCompanionStanding = (
   dr(0, 1, 6, 4, hair.hi)
   dr(0, 5, 6, 1, hair.lo)
   if (gender === 'female') {
+    // Long hair flowing down
     dr(1, 6, 4, 3, hair.hi)
-    dr(2, 9, 2, 1, hair.lo)
-    dr(2, 6, 2, 1, hair.hi) // overlap
+    dr(2, 9, 2, 2, hair.hi)
+    dr(2, 11, 2, 1, hair.lo)
   } else {
+    // Short hair — just the nape
+    dr(1, 5, 4, 1, hair.lo)
     dr(2, 6, 2, 1, skin)
   }
   // Torso

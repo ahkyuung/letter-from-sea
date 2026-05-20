@@ -11,16 +11,23 @@ const toGraphemes = (str: string): string[] =>
 
 const normalizeMessage = (raw: string): string => {
   raw = (raw || '').replace(/\r/g, '')
-  const userLines = raw.split('\n')
-  let line1 = userLines[0] || ''
-  let line2 = userLines[1] || ''
+  // Merge all lines beyond the 2nd into line2
+  const parts = raw.split('\n')
+  let line1 = parts[0] || ''
+  let line2 = parts.slice(1).join('')
+
+  // Line1: max 4 graphemes, overflow goes to line2 front
   const g1 = toGraphemes(line1)
   if (g1.length > 4) {
     line1 = g1.slice(0, 4).join('')
     line2 = g1.slice(4).join('') + line2
   }
+
+  // Line2: max 4 graphemes, truncate the rest
   const g2 = toGraphemes(line2)
   if (g2.length > 4) line2 = g2.slice(0, 4).join('')
+
+  // Keep newline if user explicitly entered one OR if overflow happened
   return line2 ? `${line1}\n${line2}` : line1
 }
 
