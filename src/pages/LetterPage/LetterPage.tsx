@@ -209,7 +209,14 @@ export const LetterPage = () => {
       {/* Time toggle */}
       <button
         className="time-toggle"
-        onClick={() => setTimeOfDay(t => t === 'day' ? 'night' : 'day')}
+        onClick={() => {
+          if (window.confirm('낮/밤을 변경하면 영상이 처음부터 재생됩니다.')) {
+            setShowEnding(false)
+            if (stateRef.current) stateRef.current.walkProgress = 0
+            setTimeOfDay(t => t === 'day' ? 'night' : 'day')
+            setPhase('walking')
+          }
+        }}
       >
         <span className="dot" style={{ background: timeOfDay === 'day' ? '#FBE4A1' : '#7AD7FF' }} />
         {timeOfDay === 'day' ? 'DAY' : 'NIGHT'}
@@ -255,15 +262,47 @@ export const LetterPage = () => {
             </button>
             <button
               className="btn outline"
-              onClick={() => alert('mp4 export — 추후 구현')}
+              onClick={async () => {
+                const canvas = canvasRef.current
+                if (!canvas) return
+                try {
+                  const stream = canvas.captureStream(30)
+                  const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' })
+                  const chunks: Blob[] = []
+                  recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data) }
+                  recorder.onstop = () => {
+                    const blob = new Blob(chunks, { type: 'video/webm' })
+                    const url = URL.createObjectURL(blob)
+                    const a = document.createElement('a')
+                    a.href = url
+                    a.download = 'letter-from-sea.webm'
+                    a.click()
+                    URL.revokeObjectURL(url)
+                  }
+                  // Replay and record
+                  setShowEnding(false)
+                  if (stateRef.current) stateRef.current.walkProgress = 1
+                  sceneManagerRef.current?.transitionTo('sit')
+                  setPhase('sitting')
+                  recorder.start()
+                  // Stop after sit+pullback+skyshow (~16s)
+                  setTimeout(() => {
+                    recorder.stop()
+                    setShowEnding(true)
+                    setPhase('ending')
+                  }, 16000)
+                } catch {
+                  alert('이 브라우저에서는 영상 녹화를 지원하지 않습니다.')
+                }
+              }}
             >
-              영상 출력하기
+              ⬇ Mp4 다운로드
             </button>
             <button
               className="btn outline"
               onClick={() => { window.location.href = '/' }}
             >
-              메시지 바꾸기
+              편지 보내기
             </button>
           </div>
         </div>
