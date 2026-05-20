@@ -180,7 +180,7 @@ export const rasterizeMessage = (
 
   const ctx = _ensureOff()
   // Measure widest line first (pad canvas)
-  ctx.font = `${fontSize}px 'Black And White Picture', cursive`
+  ctx.font = `${fontSize}px 'Poor Story', cursive`
   ctx.textBaseline = 'top'
   const widths = lines.map(l => Math.ceil(ctx.measureText(l).width))
   const maxW = Math.max(...widths, fontSize)
@@ -192,7 +192,7 @@ export const rasterizeMessage = (
 
   ctx.clearRect(0, 0, _offCanvas!.width, _offCanvas!.height)
   ctx.fillStyle = '#fff'
-  ctx.font = `${fontSize}px 'Black And White Picture', cursive`
+  ctx.font = `${fontSize}px 'Poor Story', cursive`
   ctx.textBaseline = 'top'
   ctx.textAlign = 'center'
 

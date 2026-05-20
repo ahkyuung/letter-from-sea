@@ -48,12 +48,12 @@ export const drawNickname = (
 ): void => {
   if (!name) return
   const x = Math.round(matCenterX + side * SEAT_OFFSET)
-  const y = Math.round(matCenterY - HEAD_OFFSET * scale - 6 * scale)
-  ctx.font = "5px 'Gowun Dodum', sans-serif"
+  const y = Math.round(matCenterY - HEAD_OFFSET * scale - 4 * scale)
+  ctx.font = "7px 'Gowun Dodum', sans-serif"
   ctx.textAlign = 'center'
   ctx.textBaseline = 'bottom'
   // Shadow
-  ctx.fillStyle = 'rgba(0,0,0,0.5)'
+  ctx.fillStyle = 'rgba(0,0,0,0.6)'
   ctx.fillText(name, x + 0.5, y + 0.5)
   // Text
   ctx.fillStyle = '#FFFFFF'
