@@ -173,8 +173,8 @@ export const rasterizeMessage = (
   message: string,
   opts: { fontSize?: number; lineHeight?: number } = {},
 ): RasterResult | null => {
-  const fontSize = opts.fontSize ?? 22
-  const lineHeight = opts.lineHeight ?? fontSize + 4
+  const fontSize = opts.fontSize ?? 33
+  const lineHeight = opts.lineHeight ?? fontSize + 6
   const lines = (message || '').split('\n').slice(0, 2).map(s => s.slice(0, 4))
   if (!lines.length || lines.every(l => !l)) return null
 
@@ -206,7 +206,7 @@ export const rasterizeMessage = (
     for (let x = 0; x < totalW; x++) {
       const idx = (y * totalW + x) * 4
       // any non-zero alpha → lit
-      grid[y * totalW + x] = img.data[idx + 3] > 128 ? 1 : 0
+      grid[y * totalW + x] = img.data[idx + 3] > 50 ? 1 : 0
     }
   }
   return { grid, width: totalW, height: totalH }

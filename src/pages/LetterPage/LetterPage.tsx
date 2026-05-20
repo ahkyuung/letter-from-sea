@@ -35,6 +35,7 @@ export const LetterPage = () => {
   const stateRef = useRef<SceneState | null>(null)
   const isTouch = isTouchDevice()
   const heldRef = useRef(false)
+  const loggedRef = useRef(false)
 
   const setHeld = useCallback((v: boolean) => { heldRef.current = v }, [])
 
@@ -42,7 +43,10 @@ export const LetterPage = () => {
     const canvas = canvasRef.current
     if (!canvas || !params) return
 
-    logLetterView(params)
+    if (!loggedRef.current) {
+      loggedRef.current = true
+      logLetterView(params)
+    }
 
     // Logical pixel canvas — displayed at 3x with pixelated rendering
     canvas.width = W
