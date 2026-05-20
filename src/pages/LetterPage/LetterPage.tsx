@@ -35,10 +35,8 @@ export const LetterPage = () => {
   const sceneManagerRef = useRef<SceneManager | null>(null)
   const stateRef = useRef<SceneState | null>(null)
   const isTouch = isTouchDevice()
-  const heldRef = useRef(false)
+  const inputRef = useRef<InputManager | null>(null)
   const loggedRef = useRef(false)
-
-  const setHeld = useCallback((v: boolean) => { heldRef.current = v }, [])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -103,6 +101,7 @@ export const LetterPage = () => {
     buildShow()
 
     const input = new InputManager()
+    inputRef.current = input
     const sound = new SoundManager()
     const sceneManager = new SceneManager()
     sceneManagerRef.current = sceneManager
@@ -267,8 +266,8 @@ export const LetterPage = () => {
         isTouch ? (
           <div
             className="scene-overlay scene-overlay--touch"
-            onTouchStart={(e) => { e.preventDefault(); setHeld(true) }}
-            onTouchEnd={(e) => { e.preventDefault(); setHeld(false) }}
+            onTouchStart={(e) => { e.preventDefault(); inputRef.current?.setTouchActive(true) }}
+            onTouchEnd={(e) => { e.preventDefault(); inputRef.current?.setTouchActive(false) }}
           >
             <div className="walk-hint">여기를 눌러서 앞으로 이동</div>
           </div>
