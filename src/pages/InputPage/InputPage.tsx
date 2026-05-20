@@ -1,7 +1,8 @@
 import { useState, useMemo } from 'react'
 import { HAIR_COLORS } from '../../rendering/palette'
 import { encodeLetterParams } from '../../utils/urlParams'
-import type { Companion, HairColor, HairLength } from '../../types'
+import type { Companion, HairColor, HairLength, TopColor, BottomColor } from '../../types'
+import { TOP_COLORS, BOTTOM_COLORS } from '../../types'
 import './inputPage.css'
 
 const segmenter = new Intl.Segmenter('ko', { granularity: 'grapheme' })
@@ -41,10 +42,14 @@ export const InputPage = () => {
   const [uGender, setUGender] = useState<Companion>('female')
   const [uHair, setUHair] = useState<HairColor>('black')
   const [uHairLen, setUHairLen] = useState<HairLength>('short')
+  const [uTop, setUTop] = useState<TopColor>('white')
+  const [uBottom, setUBottom] = useState<BottomColor>('blue')
   const [uName, setUName] = useState('')
   const [cGender, setCGender] = useState<Companion>('female')
   const [cHair, setCHair] = useState<HairColor>('black')
   const [cHairLen, setCHairLen] = useState<HairLength>('short')
+  const [cTop, setCTop] = useState<TopColor>('white')
+  const [cBottom, setCBottom] = useState<BottomColor>('blue')
   const [cName, setCName] = useState('')
   const [screen, setScreen] = useState<'input' | 'result'>('input')
 
@@ -58,11 +63,11 @@ export const InputPage = () => {
   const shareUrl = useMemo(() => {
     if (!isValid) return ''
     const params = encodeLetterParams({
-      msg, uGender, uHair, uHairLen, uName,
-      cGender, cHair, cHairLen, cName,
+      msg, uGender, uHair, uHairLen, uTop, uBottom, uName,
+      cGender, cHair, cHairLen, cTop, cBottom, cName,
     })
     return `${window.location.origin}/letter${params}`
-  }, [msg, uGender, uHair, uHairLen, uName, cGender, cHair, cHairLen, cName, isValid])
+  }, [msg, uGender, uHair, uHairLen, uTop, uBottom, uName, cGender, cHair, cHairLen, cTop, cBottom, cName, isValid])
 
   const [copied, setCopied] = useState(false)
   const handleCopy = async () => {
@@ -162,6 +167,36 @@ export const InputPage = () => {
             </div>
           </div>
           <div className="picker-row">
+            <span className="label">윗옷</span>
+            <div className="options">
+              {TOP_COLORS.map(t => (
+                <button
+                  key={`ut-${t.id}`}
+                  className={`chip ${uTop === t.id ? 'active' : ''}`}
+                  onClick={() => setUTop(t.id)}
+                >
+                  <span className="swatch" style={{ background: t.main }} />
+                  {t.name}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="picker-row">
+            <span className="label">바지</span>
+            <div className="options">
+              {BOTTOM_COLORS.map(b => (
+                <button
+                  key={`ub-${b.id}`}
+                  className={`chip ${uBottom === b.id ? 'active' : ''}`}
+                  onClick={() => setUBottom(b.id)}
+                >
+                  <span className="swatch" style={{ background: b.main }} />
+                  {b.name}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="picker-row">
             <span className="label">닉네임</span>
             <div className="options">
               <input
@@ -215,6 +250,36 @@ export const InputPage = () => {
                 className={`chip ${cHairLen === 'long' ? 'active' : ''}`}
                 onClick={() => setCHairLen('long')}
               >긴머리</button>
+            </div>
+          </div>
+          <div className="picker-row">
+            <span className="label">윗옷</span>
+            <div className="options">
+              {TOP_COLORS.map(t => (
+                <button
+                  key={`ct-${t.id}`}
+                  className={`chip ${cTop === t.id ? 'active' : ''}`}
+                  onClick={() => setCTop(t.id)}
+                >
+                  <span className="swatch" style={{ background: t.main }} />
+                  {t.name}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="picker-row">
+            <span className="label">바지</span>
+            <div className="options">
+              {BOTTOM_COLORS.map(b => (
+                <button
+                  key={`cb-${b.id}`}
+                  className={`chip ${cBottom === b.id ? 'active' : ''}`}
+                  onClick={() => setCBottom(b.id)}
+                >
+                  <span className="swatch" style={{ background: b.main }} />
+                  {b.name}
+                </button>
+              ))}
             </div>
           </div>
           <div className="picker-row">

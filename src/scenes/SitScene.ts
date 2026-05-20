@@ -66,6 +66,10 @@ export class SitScene implements Scene {
       gender: state.companion.gender,
       hair: state.companion.hair,
       hairLength: state.companion.hairLength,
+      shirt: state.companion.shirt,
+      shirtSh: state.companion.shirtSh,
+      pants: state.companion.pants,
+      pantsSh: state.companion.pantsSh,
     })
     state.companionNicknamePos = { x: 0, y: 0, visible: false }
 
@@ -80,6 +84,8 @@ export class SitScene implements Scene {
         hairLength: state.you.hairLength,
         shirt: state.you.shirt,
         shirtSh: state.you.shirtSh,
+        pants: state.you.pants,
+        pantsSh: state.you.pantsSh,
         scale: 2.4,
       })
       state.nicknamePos = { x: 0, y: 0, visible: false }

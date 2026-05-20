@@ -76,6 +76,10 @@ export class WalkingScene implements Scene {
       gender: state.companion.gender,
       hair: state.companion.hair,
       hairLength: state.companion.hairLength,
+      shirt: state.companion.shirt,
+      shirtSh: state.companion.shirtSh,
+      pants: state.companion.pants,
+      pantsSh: state.companion.pantsSh,
     })
     state.companionNicknamePos = { x: 0, y: 0, visible: false }
     state.nicknamePos = { x: 0, y: 0, visible: false }

@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { decodeLetterParams } from '../../utils/urlParams'
 import { detectTimeOfDay } from '../../utils/dayNight'
 import { W, H, HAIR_COLORS } from '../../rendering/palette'
+import { TOP_COLORS, BOTTOM_COLORS } from '../../types'
 import { GameLoop } from '../../engine/GameLoop'
 import { SceneManager } from '../../engine/SceneManager'
 import { InputManager } from '../../engine/InputManager'
@@ -64,11 +65,19 @@ export const LetterPage = () => {
         gender: params.cGender,
         hair: cHair,
         hairLength: params.cHairLen,
+        shirt: (TOP_COLORS.find(t => t.id === params.cTop) ?? TOP_COLORS[0]).main,
+        shirtSh: (TOP_COLORS.find(t => t.id === params.cTop) ?? TOP_COLORS[0]).shade,
+        pants: (BOTTOM_COLORS.find(b => b.id === params.cBottom) ?? BOTTOM_COLORS[0]).main,
+        pantsSh: (BOTTOM_COLORS.find(b => b.id === params.cBottom) ?? BOTTOM_COLORS[0]).shade,
       },
       you: {
         gender: params.uGender,
         hair: uHair,
         hairLength: params.uHairLen,
+        shirt: (TOP_COLORS.find(t => t.id === params.uTop) ?? TOP_COLORS[0]).main,
+        shirtSh: (TOP_COLORS.find(t => t.id === params.uTop) ?? TOP_COLORS[0]).shade,
+        pants: (BOTTOM_COLORS.find(b => b.id === params.uBottom) ?? BOTTOM_COLORS[0]).main,
+        pantsSh: (BOTTOM_COLORS.find(b => b.id === params.uBottom) ?? BOTTOM_COLORS[0]).shade,
       },
       nickname: params.uName,
       companionNickname: params.cName,

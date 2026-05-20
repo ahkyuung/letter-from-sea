@@ -85,9 +85,9 @@ const _paintCompanion = (
   dr(1, 1, 10, 1, hair.hi)
   dr(0, 2, 12, 5, hair.hi)
   if (gender === 'female' && hairLength === 'short') {
-    // 여자 짧은머리 — row 7까지, 목 보임
-    dr(2, 7, 8, 1, hair.hi)
-    dr(3, 8, 6, 1, skin)
+    // 여자 짧은머리 — row 8까지
+    dr(0, 7, 12, 1, hair.hi)
+    dr(1, 8, 10, 1, hair.hi)
   } else if (gender === 'female' && hairLength === 'long') {
     // 여자 긴머리 — 등까지 흘러내림
     dr(0, 7, 12, 1, hair.hi)
@@ -106,14 +106,17 @@ const _paintCompanion = (
   dr(-1, 10, 14, 5, shirt)
   dr(-1, 15, 14, 1, shirtSh)
   // Redraw hair over shirt
-  if (gender === 'female' && hairLength === 'long') {
+  if (gender === 'female' && hairLength === 'short') {
+    // 여자 짧은머리 — 어깨선만 덮음
+    dr(1, 9, 10, 1, hair.hi)
+    dr(2, 10, 8, 1, hair.lo)
+  } else if (gender === 'female' && hairLength === 'long') {
     dr(1, 9, 10, 4, hair.hi)
     dr(2, 13, 8, 2, hair.hi)
     dr(3, 15, 6, 1, hair.lo)
   } else if (gender === 'male' && hairLength === 'long') {
-    // 남자 긴머리 — 어깨선 넘어서까지
-    dr(1, 9, 10, 2, hair.hi)
-    dr(2, 11, 8, 1, hair.lo)
+    // 남자 긴머리 — 어깨선까지만
+    dr(1, 9, 10, 1, hair.hi)
   }
   // Lap into mat (pants color)
   dr(1, 16, 10, 3, pants)

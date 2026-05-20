@@ -66,6 +66,10 @@ export class PullbackScene implements Scene {
       gender: state.companion.gender,
       hair: state.companion.hair,
       hairLength: state.companion.hairLength,
+      shirt: state.companion.shirt,
+      shirtSh: state.companion.shirtSh,
+      pants: state.companion.pants,
+      pantsSh: state.companion.pantsSh,
     })
     state.companionNicknamePos = { x: 0, y: 0, visible: false }
     drawSeated(ctx, +1, matCenterX, matCenterY, figScale, {
@@ -74,6 +78,8 @@ export class PullbackScene implements Scene {
       hairLength: state.you.hairLength,
       shirt: state.you.shirt,
       shirtSh: state.you.shirtSh,
+      pants: state.you.pants,
+      pantsSh: state.you.pantsSh,
     })
     state.nicknamePos = { x: 0, y: 0, visible: false }
   }

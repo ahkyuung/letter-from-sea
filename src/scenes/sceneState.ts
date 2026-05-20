@@ -4,10 +4,10 @@ export interface CompanionState {
   gender: 'male' | 'female'
   hair: HairColorDef
   hairLength?: 'short' | 'long'
-  shirt?: string
-  shirtSh?: string
-  pants?: string
-  pantsSh?: string
+  shirt: string
+  shirtSh: string
+  pants: string
+  pantsSh: string
 }
 
 export interface NicknamePos {

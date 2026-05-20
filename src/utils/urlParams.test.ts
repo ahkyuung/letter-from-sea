@@ -6,10 +6,14 @@ const baseParams = {
   uGender: 'female' as const,
   uHair: 'black' as const,
   uHairLen: 'short' as const,
+  uTop: 'white' as const,
+  uBottom: 'blue' as const,
   uName: '',
   cGender: 'female' as const,
   cHair: 'black' as const,
   cHairLen: 'short' as const,
+  cTop: 'white' as const,
+  cBottom: 'blue' as const,
   cName: '',
 }
 
@@ -48,8 +52,8 @@ describe('decodeLetterParams', () => {
     const result = decodeLetterParams(params)
     expect(result).toEqual({
       msg: 'hello',
-      uGender: 'female', uHair: 'black', uHairLen: 'short', uName: '',
-      cGender: 'male', cHair: 'black', cHairLen: 'short', cName: '',
+      uGender: 'female', uHair: 'black', uHairLen: 'short', uTop: 'white', uBottom: 'blue', uName: '',
+      cGender: 'male', cHair: 'black', cHairLen: 'short', cTop: 'white', cBottom: 'blue', cName: '',
       time: undefined,
     })
   })

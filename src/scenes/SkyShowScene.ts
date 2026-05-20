@@ -362,6 +362,10 @@ export const paintSkyShow = (ctx: CanvasRenderingContext2D, t: number, state: Sc
     gender: state.companion.gender,
     hair: state.companion.hair,
     hairLength: state.companion.hairLength,
+    shirt: state.companion.shirt,
+    shirtSh: state.companion.shirtSh,
+    pants: state.companion.pants,
+    pantsSh: state.companion.pantsSh,
   })
   state.companionNicknamePos = { ...getNicknamePos(-1, matCenterX, matCenterY, figScale), visible: true }
   drawSeated(ctx, +1, matCenterX, matCenterY, figScale, {
@@ -370,6 +374,8 @@ export const paintSkyShow = (ctx: CanvasRenderingContext2D, t: number, state: Sc
     hairLength: state.you.hairLength,
     shirt: state.you.shirt,
     shirtSh: state.you.shirtSh,
+    pants: state.you.pants,
+    pantsSh: state.you.pantsSh,
   })
   state.nicknamePos = { ...getNicknamePos(+1, matCenterX, matCenterY, figScale), visible: true }
 
