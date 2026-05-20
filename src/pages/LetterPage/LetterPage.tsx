@@ -66,6 +66,8 @@ export const LetterPage = () => {
       },
       nickname: params.nickname,
       companionNickname: params.companionNickname,
+      nicknamePos: { x: 0, y: 0, visible: false },
+      companionNicknamePos: { x: 0, y: 0, visible: false },
       letterShow: null,
       letterAnimDuration: 6,
       mode: 'auto',
@@ -178,9 +180,31 @@ export const LetterPage = () => {
     )
   }
 
+  const SCALE = 3
+  const youPos = stateRef.current?.nicknamePos
+  const compPos = stateRef.current?.companionNicknamePos
+
   return (
     <div className="stage">
       <canvas ref={canvasRef} className="pixel" />
+
+      {/* Nickname DOM overlays — crisp text over pixelated canvas */}
+      {compPos?.visible && params.companionNickname && (
+        <span
+          className="nickname-label"
+          style={{ left: compPos.x * SCALE, top: compPos.y * SCALE }}
+        >
+          {params.companionNickname}
+        </span>
+      )}
+      {youPos?.visible && params.nickname && (
+        <span
+          className="nickname-label"
+          style={{ left: youPos.x * SCALE, top: youPos.y * SCALE }}
+        >
+          {params.nickname}
+        </span>
+      )}
 
       {/* Time toggle */}
       <button

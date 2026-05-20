@@ -9,6 +9,12 @@ export interface CompanionState {
   pantsSh?: string
 }
 
+export interface NicknamePos {
+  x: number
+  y: number
+  visible: boolean
+}
+
 export interface SceneState {
   isDay: boolean
   walkProgress: number
@@ -16,6 +22,9 @@ export interface SceneState {
   you: CompanionState
   nickname: string
   companionNickname: string
+  /** Updated by scenes each frame — used by DOM overlay */
+  nicknamePos: NicknamePos
+  companionNicknamePos: NicknamePos
   letterShow: LetterShow | null
   letterAnimDuration: number
   mode: 'auto' | 'contrail' | 'firework' | 'drone' | 'balloon'

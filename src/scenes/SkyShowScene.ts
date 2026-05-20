@@ -4,7 +4,7 @@ import type { SceneState, LetterShow } from './sceneState'
 import { paintSky, paintSea, paintSand, HORIZON_Y_FAR } from '../rendering/world'
 import { drawPlane, drawRing } from '../rendering/sprites'
 import { paletteFor, fillRect, px, srand, rasterizeMessage, W, H } from '../rendering/palette'
-import { lerp, easeOut, clamp01, drawMatTrapezoid, drawSeated, drawNickname } from './helpers'
+import { lerp, easeOut, clamp01, drawMatTrapezoid, drawSeated, getNicknamePos } from './helpers'
 
 // ---- buildLetterShow ------------------------------------------------
 
@@ -360,14 +360,14 @@ export const paintSkyShow = (ctx: CanvasRenderingContext2D, t: number, state: Sc
     gender: state.companion.gender,
     hair: state.companion.hair,
   })
-  drawNickname(ctx, state.companionNickname, -1, matCenterX, matCenterY, figScale)
+  state.companionNicknamePos = { ...getNicknamePos(-1, matCenterX, matCenterY, figScale), visible: true }
   drawSeated(ctx, +1, matCenterX, matCenterY, figScale, {
     gender: state.you.gender,
     hair: state.you.hair,
     shirt: state.you.shirt,
     shirtSh: state.you.shirtSh,
   })
-  drawNickname(ctx, state.nickname, +1, matCenterX, matCenterY, figScale)
+  state.nicknamePos = { ...getNicknamePos(+1, matCenterX, matCenterY, figScale), visible: true }
 
   const show = state.letterShow
   if (!show || !show.points.length) return

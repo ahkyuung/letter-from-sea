@@ -1,3 +1,16 @@
+/* Nickname labels — DOM overlay for crisp text */
+.nickname-label {
+  position: absolute;
+  transform: translateX(-50%);
+  font-family: 'Gowun Dodum', sans-serif;
+  font-size: 11px;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.7);
+  pointer-events: none;
+  z-index: 5;
+  white-space: nowrap;
+}
+
 /* Stage — phone-sized frame */
 .stage {
   position: relative;
