@@ -361,11 +361,13 @@ export const paintSkyShow = (ctx: CanvasRenderingContext2D, t: number, state: Sc
   drawSeated(ctx, -1, matCenterX, matCenterY, figScale, {
     gender: state.companion.gender,
     hair: state.companion.hair,
+    hairLength: state.companion.hairLength,
   })
   state.companionNicknamePos = { ...getNicknamePos(-1, matCenterX, matCenterY, figScale), visible: true }
   drawSeated(ctx, +1, matCenterX, matCenterY, figScale, {
     gender: state.you.gender,
     hair: state.you.hair,
+    hairLength: state.you.hairLength,
     shirt: state.you.shirt,
     shirtSh: state.you.shirtSh,
   })

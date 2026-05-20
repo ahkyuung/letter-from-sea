@@ -75,6 +75,7 @@ export class WalkingScene implements Scene {
     drawSeated(ctx, -1, matCenterX, matCenterY, compScale, {
       gender: state.companion.gender,
       hair: state.companion.hair,
+      hairLength: state.companion.hairLength,
     })
     state.companionNicknamePos = { x: 0, y: 0, visible: false }
     state.nicknamePos = { x: 0, y: 0, visible: false }

@@ -65,6 +65,7 @@ export class SitScene implements Scene {
     drawSeated(ctx, -1, matCenterX, matCenterY, 2.4, {
       gender: state.companion.gender,
       hair: state.companion.hair,
+      hairLength: state.companion.hairLength,
     })
     state.companionNicknamePos = { x: 0, y: 0, visible: false }
 
@@ -76,6 +77,7 @@ export class SitScene implements Scene {
       drawCompanion(ctx, youX, youY, {
         gender: state.you.gender,
         hair: state.you.hair,
+        hairLength: state.you.hairLength,
         shirt: state.you.shirt,
         shirtSh: state.you.shirtSh,
         scale: 2.4,
