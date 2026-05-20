@@ -1,6 +1,6 @@
 /* Input page background — needs .stage.input-bg to override .stage's background */
 .stage.input-bg {
-  background: #ffffff;
+  background: #ffffff url('/bg_input_scene.png') center / cover no-repeat;
 }
 
 /* Input scene layout */

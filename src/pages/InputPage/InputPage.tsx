@@ -61,7 +61,7 @@ export const InputPage = () => {
           <button className="back-arrow" onClick={() => setScreen('input')}>←</button>
           <div className="seal">✉</div>
           <h2>이 URL을 보내세요</h2>
-          <p>받는 사람이 링크로 들어가면<br/>바닷가 영상편지가 재생됩니다.</p>
+          <p>받는 사람이 링크로 들어가면<br />바닷가 영상편지가 재생됩니다.</p>
           <div className="url-box">
             <span className="url">{shareUrl}</span>
           </div>
@@ -81,10 +81,9 @@ export const InputPage = () => {
   return (
     <div className="stage input-bg">
       <div className="input-scene">
-        <div className="eyebrow">letter sea</div>
-        <h1>{'바다에게 전할\n한마디.'}</h1>
+        <h1>{'전하고 싶은\n한마디'}</h1>
         <div className="lede">
-          모래사장에 새겨주세요. 두 줄, 네 글자씩.<br/>
+          모래사장에 새겨주세요. 두 줄, 네 글자씩.<br />
           한글·영문·이모지 모두 됩니다.
         </div>
 

@@ -4,7 +4,6 @@ import type { SoundManager } from '../engine/SoundManager'
 import type { SceneState } from './sceneState'
 import { paintSky, paintSea, paintSand, HORIZON_Y, SEA_END_Y } from '../rendering/world'
 import { drawCompanionStanding, drawDownArrow } from '../rendering/sprites'
-import { drawSeated } from './helpers'
 import { paletteFor } from '../rendering/palette'
 import { lerp, easeInOut, easeOut, clamp01, drawMatTrapezoid, SEAT_OFFSET } from './helpers'
 
@@ -69,27 +68,15 @@ export class WalkingScene implements Scene {
 
     drawMatTrapezoid(ctx, matCenterX, matCenterY, matW, matH)
 
-    if (d < 0.55) {
-      const compScale = lerp(0.5, 2.4, easeOut(d))
-      const standX = Math.round(matCenterX - SEAT_OFFSET - 3 * compScale)
-      const standY = Math.round(matCenterY - 14 * compScale)
-      drawCompanionStanding(ctx, standX, standY, {
-        gender: state.companion.gender,
-        hair: state.companion.hair,
-        scale: compScale,
-      })
-    } else {
-      // Seated sprite (14×20) is wider than standing (6×16).
-      // Match visual size at transition, then grow smoothly to 2.4.
-      const standScaleAt55 = lerp(0.5, 2.4, easeOut(0.55))
-      const seatScaleStart = standScaleAt55 * (6 / 14) // match standing width
-      const t55 = (d - 0.55) / (1 - 0.55) // 0→1 over d=0.55..1.0
-      const compScale = lerp(seatScaleStart, 2.4, easeOut(t55))
-      drawSeated(ctx, -1, matCenterX, matCenterY, compScale, {
-        gender: state.companion.gender,
-        hair: state.companion.hair,
-      })
-    }
+    // Same standing sprite throughout entire walk — no sprite swap
+    const compScale = lerp(0.5, 2.4, easeOut(d))
+    const standX = Math.round(matCenterX - SEAT_OFFSET - 3 * compScale)
+    const standY = Math.round(matCenterY - 14 * compScale)
+    drawCompanionStanding(ctx, standX, standY, {
+      gender: state.companion.gender,
+      hair: state.companion.hair,
+      scale: compScale,
+    })
 
     if (d > 0.65 && d < 1.0) {
       const arrowX = Math.round(matCenterX + SEAT_OFFSET - 3)
