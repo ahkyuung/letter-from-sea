@@ -4,18 +4,23 @@ import { encodeLetterParams } from '../../utils/urlParams'
 import type { Companion, HairColor } from '../../types'
 import './inputPage.css'
 
+const segmenter = new Intl.Segmenter('ko', { granularity: 'grapheme' })
+
+const toGraphemes = (str: string): string[] =>
+  [...segmenter.segment(str)].map(s => s.segment)
+
 const normalizeMessage = (raw: string): string => {
   raw = (raw || '').replace(/\r/g, '')
   const userLines = raw.split('\n')
   let line1 = userLines[0] || ''
   let line2 = userLines[1] || ''
-  if ([...line1].length > 4) {
-    const arr = [...line1]
-    line1 = arr.slice(0, 4).join('')
-    line2 = arr.slice(4).join('') + line2
+  const g1 = toGraphemes(line1)
+  if (g1.length > 4) {
+    line1 = g1.slice(0, 4).join('')
+    line2 = g1.slice(4).join('') + line2
   }
-  const arr2 = [...line2]
-  if (arr2.length > 4) line2 = arr2.slice(0, 4).join('')
+  const g2 = toGraphemes(line2)
+  if (g2.length > 4) line2 = g2.slice(0, 4).join('')
   return line2 ? `${line1}\n${line2}` : line1
 }
 
@@ -25,7 +30,7 @@ export const InputPage = () => {
   const [hair, setHair] = useState<HairColor>('black')
   const [screen, setScreen] = useState<'input' | 'result'>('input')
 
-  const charCount = [...message.replace(/\n/g, '')].length
+  const charCount = toGraphemes(message.replace(/\n/g, '')).length
   const isValid = charCount > 0 && charCount <= 8
 
   const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {

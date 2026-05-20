@@ -18,6 +18,7 @@ export class SitScene implements Scene {
   id = 'sit' as const
   private elapsed = 0
   private totalTime = 0
+  private completed = false
   private config: SitSceneConfig
 
   constructor(config: SitSceneConfig) {
@@ -27,13 +28,15 @@ export class SitScene implements Scene {
   enter = (): void => {
     this.elapsed = 0
     this.totalTime = 0
+    this.completed = false
   }
 
   update = (dt: number): void => {
     const dtSec = dt / 1000
     this.elapsed += dtSec
     this.totalTime += dt
-    if (this.elapsed >= SIT_DURATION) {
+    if (this.elapsed >= SIT_DURATION && !this.completed) {
+      this.completed = true
       this.config.onComplete()
     }
   }

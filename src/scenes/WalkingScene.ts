@@ -18,6 +18,7 @@ export class WalkingScene implements Scene {
   id = 'walking' as const
   private elapsed = 0
   private totalTime = 0
+  private completed = false
   private config: WalkingSceneConfig
 
   constructor(config: WalkingSceneConfig) {
@@ -27,6 +28,7 @@ export class WalkingScene implements Scene {
   enter = (): void => {
     this.elapsed = 0
     this.totalTime = 0
+    this.completed = false
   }
 
   update = (dt: number): void => {
@@ -38,7 +40,8 @@ export class WalkingScene implements Scene {
       state.walkProgress = Math.min(state.walkProgress + dt / 4500, 1)
     }
 
-    if (state.walkProgress >= 1) {
+    if (state.walkProgress >= 1 && !this.completed) {
+      this.completed = true
       this.config.onComplete()
     }
   }
@@ -67,18 +70,26 @@ export class WalkingScene implements Scene {
 
     const compScale = lerp(0.5, 2.4, easeOut(d))
 
+    // Consistent shirt colors for both standing and seated sprites
+    const compShirt = state.companion.gender === 'female' ? '#E9A6BC' : '#7AA7D4'
+    const compShirtSh = state.companion.gender === 'female' ? '#B57085' : '#48729E'
+
     if (d < 0.55) {
       const standX = Math.round(matCenterX - SEAT_OFFSET - 3 * compScale)
       const standY = Math.round(matCenterY - 14 * compScale)
       drawCompanionStanding(ctx, standX, standY, {
         gender: state.companion.gender,
         hair: state.companion.hair,
+        shirt: compShirt,
+        shirtSh: compShirtSh,
         scale: compScale,
       })
     } else {
       drawSeated(ctx, -1, matCenterX, matCenterY, compScale, {
         gender: state.companion.gender,
         hair: state.companion.hair,
+        shirt: compShirt,
+        shirtSh: compShirtSh,
       })
     }
 

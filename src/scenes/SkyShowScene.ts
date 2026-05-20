@@ -390,6 +390,7 @@ export class SkyShowScene implements Scene {
   id = 'skyshow' as const
   private elapsed = 0
   private totalTime = 0
+  private completed = false
   private config: SkyShowSceneConfig
 
   constructor(config: SkyShowSceneConfig) {
@@ -399,6 +400,7 @@ export class SkyShowScene implements Scene {
   enter = (): void => {
     this.elapsed = 0
     this.totalTime = 0
+    this.completed = false
   }
 
   update = (dt: number): void => {
@@ -408,8 +410,9 @@ export class SkyShowScene implements Scene {
     const state = this.config.state
     const buildup = 3
     const drawDur = state.letterAnimDuration || 6
-    const totalDur = buildup + drawDur
-    if (this.elapsed >= totalDur) {
+    const totalDur = buildup + drawDur + 0.4
+    if (this.elapsed >= totalDur && !this.completed) {
+      this.completed = true
       this.config.onComplete()
     }
   }

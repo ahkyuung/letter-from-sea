@@ -15,6 +15,7 @@ export class PullbackScene implements Scene {
   id = 'pullback' as const
   private elapsed = 0
   private totalTime = 0
+  private completed = false
   private config: PullbackSceneConfig
 
   constructor(config: PullbackSceneConfig) {
@@ -24,13 +25,15 @@ export class PullbackScene implements Scene {
   enter = (): void => {
     this.elapsed = 0
     this.totalTime = 0
+    this.completed = false
   }
 
   update = (dt: number): void => {
     const dtSec = dt / 1000
     this.elapsed += dtSec
     this.totalTime += dt
-    if (this.elapsed >= PULLBACK_DURATION) {
+    if (this.elapsed >= PULLBACK_DURATION && !this.completed) {
+      this.completed = true
       this.config.onComplete()
     }
   }
