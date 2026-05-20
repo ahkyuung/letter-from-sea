@@ -79,15 +79,18 @@ export const LetterPage = () => {
 
     stateRef.current = state
 
-    // Build letter show after fonts load
-    const buildShow = () => {
+    // Build letter show after Galmuri font is confirmed loaded
+    const buildShow = async () => {
+      try {
+        await document.fonts.load('11px Galmuri11Bold')
+        await document.fonts.load('11px Galmuri11')
+      } catch {
+        // fallback wait
+        await new Promise(r => setTimeout(r, 500))
+      }
       state.letterShow = buildLetterShow(params.message)
     }
-    if (document.fonts?.ready) {
-      document.fonts.ready.then(buildShow)
-    } else {
-      setTimeout(buildShow, 200)
-    }
+    buildShow()
 
     const input = new InputManager()
     const sound = new SoundManager()
@@ -210,25 +213,41 @@ export const LetterPage = () => {
         </span>
       )}
 
-      {/* Time toggle */}
-      <button
-        className="time-toggle"
-        onClick={() => {
-          if (window.confirm('낮/밤을 변경하면 영상이 처음부터 재생됩니다.')) {
-            setShowEnding(false)
-            if (stateRef.current) {
-              stateRef.current.walkProgress = 0
-              stateRef.current.nicknamePos = { x: 0, y: 0, visible: false }
-              stateRef.current.companionNicknamePos = { x: 0, y: 0, visible: false }
+      {/* Day/Night segmented toggle */}
+      <div className="time-segment">
+        <button
+          className={`time-seg-btn ${timeOfDay === 'day' ? 'active' : ''}`}
+          onClick={() => {
+            if (timeOfDay === 'day') return
+            if (window.confirm('낮/밤을 변경하면 영상이 처음부터 재생됩니다.')) {
+              setShowEnding(false)
+              if (stateRef.current) {
+                stateRef.current.walkProgress = 0
+                stateRef.current.nicknamePos = { x: 0, y: 0, visible: false }
+                stateRef.current.companionNicknamePos = { x: 0, y: 0, visible: false }
+              }
+              setTimeOfDay('day')
+              setPhase('walking')
             }
-            setTimeOfDay(t => t === 'day' ? 'night' : 'day')
-            setPhase('walking')
-          }
-        }}
-      >
-        <span className="dot" style={{ background: timeOfDay === 'day' ? '#FBE4A1' : '#7AD7FF' }} />
-        {timeOfDay === 'day' ? 'DAY' : 'NIGHT'}
-      </button>
+          }}
+        >☀️</button>
+        <button
+          className={`time-seg-btn ${timeOfDay === 'night' ? 'active' : ''}`}
+          onClick={() => {
+            if (timeOfDay === 'night') return
+            if (window.confirm('낮/밤을 변경하면 영상이 처음부터 재생됩니다.')) {
+              setShowEnding(false)
+              if (stateRef.current) {
+                stateRef.current.walkProgress = 0
+                stateRef.current.nicknamePos = { x: 0, y: 0, visible: false }
+                stateRef.current.companionNicknamePos = { x: 0, y: 0, visible: false }
+              }
+              setTimeOfDay('night')
+              setPhase('walking')
+            }
+          }}
+        >🌙</button>
+      </div>
 
       {/* Walking overlay */}
       {phase === 'walking' && (
@@ -261,7 +280,11 @@ export const LetterPage = () => {
               className="btn light"
               onClick={() => {
                 setShowEnding(false)
-                if (stateRef.current) stateRef.current.walkProgress = 0
+                if (stateRef.current) {
+                  stateRef.current.walkProgress = 0
+                  stateRef.current.nicknamePos = { x: 0, y: 0, visible: false }
+                  stateRef.current.companionNicknamePos = { x: 0, y: 0, visible: false }
+                }
                 sceneManagerRef.current?.transitionTo('walking')
                 setPhase('walking')
               }}

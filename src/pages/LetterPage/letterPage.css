@@ -57,32 +57,30 @@
   margin-top: 1rem;
 }
 
-/* Time toggle */
-.time-toggle {
+/* Day/Night segmented button */
+.time-segment {
   position: absolute;
   top: 12px;
   right: 12px;
   z-index: 10;
-  pointer-events: auto;
-  background: rgba(0,0,0,.4);
-  color: #fff;
+  display: flex;
+  background: rgba(0,0,0,.35);
+  border-radius: 999px;
   border: 1px solid rgba(255,255,255,.2);
-  border-radius: 999px;
-  padding: 6px 10px;
-  font-family: 'Silkscreen', monospace;
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  cursor: pointer;
   backdrop-filter: blur(6px);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+  overflow: hidden;
 }
-.time-toggle:hover { background: rgba(0,0,0,.6); }
-.time-toggle .dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
+.time-seg-btn {
+  padding: 6px 12px;
+  font-size: 16px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: background .15s ease;
+  line-height: 1;
+}
+.time-seg-btn.active {
+  background: rgba(255,255,255,.2);
 }
 
 /* Scene overlay (walking) */
