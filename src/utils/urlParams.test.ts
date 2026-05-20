@@ -5,8 +5,10 @@ const baseParams = {
   message: 'hello',
   companion: 'female' as const,
   hair: 'black' as const,
-  you: 'male' as const,
+  hairLength: 'short' as const,
+  you: 'female' as const,
   youHair: 'black' as const,
+  youHairLength: 'short' as const,
   nickname: '',
   companionNickname: '',
 }
@@ -54,8 +56,8 @@ describe('decodeLetterParams', () => {
     const params = new URLSearchParams('message=hello&companion=male')
     const result = decodeLetterParams(params)
     expect(result).toEqual({
-      message: 'hello', companion: 'male', hair: 'black',
-      you: 'male', youHair: 'black', nickname: '', companionNickname: '', time: undefined,
+      message: 'hello', companion: 'male', hair: 'black', hairLength: 'short',
+      you: 'female', youHair: 'black', youHairLength: 'short', nickname: '', companionNickname: '', time: undefined,
     })
   })
 

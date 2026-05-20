@@ -10,7 +10,7 @@ import { lerp, easeOut, clamp01, drawMatTrapezoid, drawSeated, getNicknamePos } 
 
 export const buildLetterShow = (message: string, opts: { fontSize?: number; renderScale?: number } = {}): LetterShow | null => {
   const fontSize = opts.fontSize ?? 11
-  const renderScale = opts.renderScale ?? 2
+  const renderScale = opts.renderScale ?? 1
   const raster = rasterizeMessage(message, { fontSize })
   if (!raster || !raster.grid) return null
   const { grid, width, height } = raster

@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react'
 import { HAIR_COLORS } from '../../rendering/palette'
 import { encodeLetterParams } from '../../utils/urlParams'
-import type { Companion, HairColor } from '../../types'
+import type { Companion, HairColor, HairLength } from '../../types'
 import './inputPage.css'
 
 const segmenter = new Intl.Segmenter('ko', { granularity: 'grapheme' })
@@ -40,8 +40,10 @@ export const InputPage = () => {
   const [message, setMessage] = useState('')
   const [companion, setCompanion] = useState<Companion>('female')
   const [hair, setHair] = useState<HairColor>('black')
-  const [you, setYou] = useState<Companion>('male')
+  const [hairLength, setHairLength] = useState<HairLength>('short')
+  const [you, setYou] = useState<Companion>('female')
   const [youHair, setYouHair] = useState<HairColor>('black')
+  const [youHairLength, setYouHairLength] = useState<HairLength>('short')
   const [nickname, setNickname] = useState('')
   const [companionNickname, setCompanionNickname] = useState('')
   const [screen, setScreen] = useState<'input' | 'result'>('input')
@@ -59,13 +61,15 @@ export const InputPage = () => {
       message,
       companion,
       hair,
+      hairLength,
       you,
       youHair,
+      youHairLength,
       nickname,
       companionNickname,
     })
     return `${window.location.origin}/letter${params}`
-  }, [message, companion, hair, you, youHair, nickname, companionNickname, isValid])
+  }, [message, companion, hair, hairLength, you, youHair, youHairLength, nickname, companionNickname, isValid])
 
   const [copied, setCopied] = useState(false)
   const handleCopy = async () => {
@@ -152,6 +156,19 @@ export const InputPage = () => {
             </div>
           </div>
           <div className="picker-row">
+            <span className="label">머리길이</span>
+            <div className="options">
+              <button
+                className={`chip ${youHairLength === 'short' ? 'active' : ''}`}
+                onClick={() => setYouHairLength('short')}
+              >단발</button>
+              <button
+                className={`chip ${youHairLength === 'long' ? 'active' : ''}`}
+                onClick={() => setYouHairLength('long')}
+              >장발</button>
+            </div>
+          </div>
+          <div className="picker-row">
             <span className="label">닉네임</span>
             <div className="options">
               <input
@@ -192,6 +209,19 @@ export const InputPage = () => {
                   <span className="swatch" style={{ background: h.hi }} />
                 </button>
               ))}
+            </div>
+          </div>
+          <div className="picker-row">
+            <span className="label">머리길이</span>
+            <div className="options">
+              <button
+                className={`chip ${hairLength === 'short' ? 'active' : ''}`}
+                onClick={() => setHairLength('short')}
+              >단발</button>
+              <button
+                className={`chip ${hairLength === 'long' ? 'active' : ''}`}
+                onClick={() => setHairLength('long')}
+              >장발</button>
             </div>
           </div>
           <div className="picker-row">

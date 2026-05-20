@@ -3,6 +3,7 @@ import type { HairColorDef } from '../types'
 export interface CompanionState {
   gender: 'male' | 'female'
   hair: HairColorDef
+  hairLength?: 'short' | 'long'
   shirt?: string
   shirtSh?: string
   pants?: string

@@ -56,6 +56,7 @@ export interface HairOpts {
 export interface CompanionOpts {
   gender?: 'male' | 'female'
   hair?: HairOpts
+  hairLength?: 'short' | 'long'
   shirt?: string
   shirtSh?: string
   pants?: string
@@ -71,9 +72,9 @@ export interface CompanionStandingOpts extends CompanionOpts {
 const _paintCompanion = (
   sctx: CanvasRenderingContext2D,
   ax: number,
-  opts: Required<Pick<CompanionOpts, 'gender' | 'hair' | 'shirt' | 'shirtSh' | 'pants' | 'pantsSh'>>,
+  opts: Required<Pick<CompanionOpts, 'gender' | 'hair' | 'shirt' | 'shirtSh' | 'pants' | 'pantsSh'>> & { hairLength: 'short' | 'long' },
 ): void => {
-  const { hair, gender, shirt, shirtSh, pants, pantsSh } = opts
+  const { hair, shirt, shirtSh, pants, pantsSh, hairLength } = opts
   const skin = '#F2C9A2'
   const dr = (rx: number, ry: number, rw: number, rh: number, c: string) => {
     sctx.fillStyle = c
@@ -83,27 +84,29 @@ const _paintCompanion = (
   dr(2, 0, 8, 1, hair.hi)
   dr(1, 1, 10, 1, hair.hi)
   dr(0, 2, 12, 5, hair.hi)
-  if (gender === 'female') {
-    // Long hair covers neck completely
+  if (hairLength === 'long') {
+    // Long hair — covers neck, flows down back
     dr(0, 7, 12, 1, hair.hi)
     dr(0, 8, 12, 1, hair.hi)
-    dr(1, 9, 10, 4, hair.hi)
-    dr(2, 13, 8, 2, hair.hi)
-    dr(3, 15, 6, 1, hair.lo)
   } else {
-    // Short cropped hair — clean neck, no dark edges
+    // Short / bob — neck partially visible
     dr(2, 7, 8, 1, hair.lo)
+    dr(0, 8, 12, 1, hair.hi)
     dr(3, 8, 6, 1, skin)
   }
   // Shoulders/torso (short sleeves)
   dr(0, 9, 12, 1, shirtSh)
   dr(-1, 10, 14, 5, shirt)     // rows 10-14: shirt body
   dr(-1, 15, 14, 1, shirtSh)   // row 15: shirt hem
-  // Redraw female hair over shoulder line so it's not visible
-  if (gender === 'female') {
+  // Redraw hair over shoulder line
+  if (hairLength === 'long') {
     dr(1, 9, 10, 4, hair.hi)
     dr(2, 13, 8, 2, hair.hi)
     dr(3, 15, 6, 1, hair.lo)
+  } else {
+    // Bob/short hair over shoulders
+    dr(1, 9, 10, 2, hair.hi)
+    dr(2, 11, 8, 1, hair.lo)
   }
   // Lap into mat (pants color)
   dr(1, 16, 10, 3, pants)
@@ -155,17 +158,16 @@ export const drawCompanion = (
 ): void => {
   const gender = opts.gender ?? 'female'
   const hair = opts.hair ?? { hi: '#2C2018', lo: '#150E08' }
-  // 남: 윗옷 하얀, 아래 하늘. 여: 윗옷 하늘, 아래 파랑
+  const hairLength = opts.hairLength ?? (gender === 'female' ? 'long' : 'short')
   const shirt = opts.shirt ?? (gender === 'male' ? '#FFFFFF' : '#87CEEB')
   const shirtSh = opts.shirtSh ?? (gender === 'male' ? '#D0D0D0' : '#5FAACC')
   const pants = opts.pants ?? (gender === 'male' ? '#87CEEB' : '#4A90D9')
   const pantsSh = opts.pantsSh ?? (gender === 'male' ? '#5FAACC' : '#3070B0')
   const scale = opts.scale ?? 1
-  // sprite spans -1..12 horizontally, anchor at sprite x = 1
   const SW = 14, SH = 20, AX = 1
-  const key = `cmp-${gender}-${hair.hi}-${hair.lo}-${shirt}-${shirtSh}-${pants}-${pantsSh}`
+  const key = `cmp-${gender}-${hair.hi}-${hair.lo}-${hairLength}-${shirt}-${shirtSh}-${pants}-${pantsSh}`
   const sprite = _getOrBake(key, SW, SH, (sctx) => {
-    _paintCompanion(sctx, AX, { gender, hair, shirt, shirtSh, pants, pantsSh })
+    _paintCompanion(sctx, AX, { gender, hair, hairLength, shirt, shirtSh, pants, pantsSh })
   })
   _drawSprite(ctx, sprite, x, y, scale, AX)
 }

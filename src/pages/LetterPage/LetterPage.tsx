@@ -63,10 +63,12 @@ export const LetterPage = () => {
       companion: {
         gender: params.companion,
         hair: companionHair,
+        hairLength: params.hairLength,
       },
       you: {
         gender: params.you,
         hair: youHair,
+        hairLength: params.youHairLength,
       },
       nickname: params.nickname,
       companionNickname: params.companionNickname,

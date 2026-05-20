@@ -1,6 +1,7 @@
 export type TimeOfDay = 'day' | 'night'
 export type Companion = 'male' | 'female'
 export type HairColor = 'black' | 'brown' | 'blonde' | 'pink'
+export type HairLength = 'short' | 'long'
 
 export interface HairColorDef {
   id: HairColor
@@ -22,6 +23,8 @@ export interface LetterParams {
   hair: HairColor
   you: Companion
   youHair: HairColor
+  youHairLength: HairLength
+  hairLength: HairLength
   nickname: string
   companionNickname: string
   time?: TimeOfDay
