@@ -11,6 +11,8 @@
   flex-direction: column;
   padding: 28px 24px 24px;
   color: var(--ink);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .input-scene .eyebrow {
@@ -234,6 +236,8 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   padding: 32px 24px;
   text-align: center;
   color: var(--ink);

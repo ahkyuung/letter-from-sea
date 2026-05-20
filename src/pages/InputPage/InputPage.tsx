@@ -154,11 +154,11 @@ export const InputPage = () => {
               <button
                 className={`chip ${uHairLen === 'short' ? 'active' : ''}`}
                 onClick={() => setUHairLen('short')}
-              >단발</button>
+              >짧은머리</button>
               <button
                 className={`chip ${uHairLen === 'long' ? 'active' : ''}`}
                 onClick={() => setUHairLen('long')}
-              >장발</button>
+              >긴머리</button>
             </div>
           </div>
           <div className="picker-row">
@@ -210,11 +210,11 @@ export const InputPage = () => {
               <button
                 className={`chip ${cHairLen === 'short' ? 'active' : ''}`}
                 onClick={() => setCHairLen('short')}
-              >단발</button>
+              >짧은머리</button>
               <button
                 className={`chip ${cHairLen === 'long' ? 'active' : ''}`}
                 onClick={() => setCHairLen('long')}
-              >장발</button>
+              >긴머리</button>
             </div>
           </div>
           <div className="picker-row">
