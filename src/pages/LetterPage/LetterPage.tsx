@@ -197,9 +197,12 @@ export const LetterPage = () => {
     )
   }
 
-  const SCALE = 3
   const youPos = stateRef.current?.nicknamePos
   const compPos = stateRef.current?.companionNicknamePos
+  // Scale from logical canvas (125×271) to actual rendered size
+  const canvas = canvasRef.current
+  const scaleX = canvas ? canvas.clientWidth / W : 3
+  const scaleY = canvas ? canvas.clientHeight / H : 3
 
   return (
     <div className="stage">
@@ -209,7 +212,7 @@ export const LetterPage = () => {
       {compPos?.visible && params.cName && (
         <span
           className="nickname-label"
-          style={{ left: compPos.x * SCALE, top: compPos.y * SCALE }}
+          style={{ left: compPos.x * scaleX, top: compPos.y * scaleY }}
         >
           {params.cName}
         </span>
@@ -217,7 +220,7 @@ export const LetterPage = () => {
       {youPos?.visible && params.uName && (
         <span
           className="nickname-label"
-          style={{ left: youPos.x * SCALE, top: youPos.y * SCALE }}
+          style={{ left: youPos.x * scaleX, top: youPos.y * scaleY }}
         >
           {params.uName}
         </span>
