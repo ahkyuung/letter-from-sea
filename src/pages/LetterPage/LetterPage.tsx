@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback, useMemo } from 'react'
+import { useEffect, useRef, useState, useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { decodeLetterParams } from '../../utils/urlParams'
 import { detectTimeOfDay } from '../../utils/dayNight'
