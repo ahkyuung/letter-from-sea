@@ -37,6 +37,29 @@ export const drawSeated = (
   drawCompanion(ctx, x, y, { ...opts, scale })
 }
 
+/** Draw nickname text above a seated character */
+export const drawNickname = (
+  ctx: CanvasRenderingContext2D,
+  name: string,
+  side: number,
+  matCenterX: number,
+  matCenterY: number,
+  scale: number,
+): void => {
+  if (!name) return
+  const x = Math.round(matCenterX + side * SEAT_OFFSET)
+  const y = Math.round(matCenterY - HEAD_OFFSET * scale - 6 * scale)
+  ctx.font = '5px Galmuri11, monospace'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'bottom'
+  // Shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.5)'
+  ctx.fillText(name, x + 0.5, y + 0.5)
+  // Text
+  ctx.fillStyle = '#FFFFFF'
+  ctx.fillText(name, x, y)
+}
+
 // ---- Trapezoid mat -----------------------------------------------
 // Trapezoid mat (front-bottom wider) with checkered stripes
 

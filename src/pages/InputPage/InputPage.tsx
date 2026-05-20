@@ -28,6 +28,9 @@ export const InputPage = () => {
   const [message, setMessage] = useState('')
   const [companion, setCompanion] = useState<Companion>('female')
   const [hair, setHair] = useState<HairColor>('black')
+  const [you, setYou] = useState<Companion>('male')
+  const [youHair, setYouHair] = useState<HairColor>('black')
+  const [nickname, setNickname] = useState('')
   const [screen, setScreen] = useState<'input' | 'result'>('input')
 
   const charCount = toGraphemes(message.replace(/\n/g, '')).length
@@ -43,9 +46,12 @@ export const InputPage = () => {
       message,
       companion,
       hair,
+      you,
+      youHair,
+      nickname,
     })
     return `${window.location.origin}/letter${params}`
-  }, [message, companion, hair, isValid])
+  }, [message, companion, hair, you, youHair, nickname, isValid])
 
   const [copied, setCopied] = useState(false)
   const handleCopy = async () => {
@@ -102,8 +108,52 @@ export const InputPage = () => {
         </div>
 
         <div className="pickers">
+          <div className="picker-section-label">나</div>
           <div className="picker-row">
-            <span className="label">동행자</span>
+            <span className="label">성별</span>
+            <div className="options">
+              <button
+                className={`chip ${you === 'female' ? 'active' : ''}`}
+                onClick={() => setYou('female')}
+              >♀여</button>
+              <button
+                className={`chip ${you === 'male' ? 'active' : ''}`}
+                onClick={() => setYou('male')}
+              >♂남</button>
+            </div>
+          </div>
+          <div className="picker-row">
+            <span className="label">머리색</span>
+            <div className="options">
+              {HAIR_COLORS.map(h => (
+                <button
+                  key={`you-${h.id}`}
+                  className={`chip ${youHair === h.id ? 'active' : ''}`}
+                  onClick={() => setYouHair(h.id)}
+                  title={h.name}
+                >
+                  <span className="swatch" style={{ background: h.hi }} />
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="picker-row">
+            <span className="label">닉네임</span>
+            <div className="options">
+              <input
+                className="nickname-input"
+                type="text"
+                value={nickname}
+                onChange={(e) => setNickname(e.target.value.slice(0, 6))}
+                placeholder="6자 이내"
+                maxLength={6}
+              />
+            </div>
+          </div>
+
+          <div className="picker-section-label">동행자</div>
+          <div className="picker-row">
+            <span className="label">성별</span>
             <div className="options">
               <button
                 className={`chip ${companion === 'female' ? 'active' : ''}`}
@@ -120,7 +170,7 @@ export const InputPage = () => {
             <div className="options">
               {HAIR_COLORS.map(h => (
                 <button
-                  key={h.id}
+                  key={`comp-${h.id}`}
                   className={`chip ${hair === h.id ? 'active' : ''}`}
                   onClick={() => setHair(h.id)}
                   title={h.name}

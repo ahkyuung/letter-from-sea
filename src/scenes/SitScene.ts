@@ -4,7 +4,7 @@ import type { SceneState } from './sceneState'
 import { paintSky, paintSea, paintSand, HORIZON_Y, SEA_END_Y } from '../rendering/world'
 import { drawCompanion } from '../rendering/sprites'
 import { paletteFor } from '../rendering/palette'
-import { lerp, easeInOut, easeOut, clamp01, drawMatTrapezoid, drawSeated, SEAT_OFFSET, SPRITE_HALF, HEAD_OFFSET } from './helpers'
+import { lerp, easeInOut, easeOut, clamp01, drawMatTrapezoid, drawSeated, drawNickname, SEAT_OFFSET, SPRITE_HALF, HEAD_OFFSET } from './helpers'
 
 const SIT_DURATION = 4
 
@@ -79,6 +79,7 @@ export class SitScene implements Scene {
         shirtSh: state.you.shirtSh,
         scale: 2.4,
       })
+      drawNickname(ctx, state.nickname, +1, matCenterX, matCenterY - yOffset, 2.4)
     }
   }
 

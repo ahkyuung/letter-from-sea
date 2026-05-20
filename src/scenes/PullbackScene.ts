@@ -2,7 +2,7 @@ import type { Scene } from '../engine/types'
 import type { SceneState } from './sceneState'
 import { paintSky, paintSea, paintSand, HORIZON_Y, HORIZON_Y_FAR } from '../rendering/world'
 import { paletteFor } from '../rendering/palette'
-import { lerp, easeInOut, clamp01, drawMatTrapezoid, drawSeated } from './helpers'
+import { lerp, easeInOut, clamp01, drawMatTrapezoid, drawSeated, drawNickname } from './helpers'
 
 const PULLBACK_DURATION = 3
 
@@ -72,6 +72,7 @@ export class PullbackScene implements Scene {
       shirt: state.you.shirt,
       shirtSh: state.you.shirtSh,
     })
+    drawNickname(ctx, state.nickname, +1, matCenterX, matCenterY, figScale)
   }
 
   exit = (): void => {}

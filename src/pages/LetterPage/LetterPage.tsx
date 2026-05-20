@@ -50,19 +50,21 @@ export const LetterPage = () => {
     const ctx = canvas.getContext('2d')!
     ctx.imageSmoothingEnabled = false
 
-    const hair = HAIR_COLORS.find(h => h.id === params.hair) ?? DEFAULT_HAIR
+    const companionHair = HAIR_COLORS.find(h => h.id === params.hair) ?? DEFAULT_HAIR
+    const youHair = HAIR_COLORS.find(h => h.id === params.youHair) ?? DEFAULT_HAIR
 
     const state: SceneState = {
       isDay: timeOfDay === 'day',
       walkProgress: 0,
       companion: {
         gender: params.companion,
-        hair,
+        hair: companionHair,
       },
       you: {
-        gender: params.companion === 'female' ? 'male' : 'female',
-        hair: HAIR_COLORS.find(h => h.id === 'brown') ?? HAIR_COLORS[1],
+        gender: params.you,
+        hair: youHair,
       },
+      nickname: params.nickname,
       letterShow: null,
       letterAnimDuration: 6,
       mode: 'auto',

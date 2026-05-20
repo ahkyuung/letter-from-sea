@@ -20,5 +20,8 @@ export interface LetterParams {
   message: string
   companion: Companion
   hair: HairColor
+  you: Companion
+  youHair: HairColor
+  nickname: string
   time?: TimeOfDay
 }

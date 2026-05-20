@@ -14,6 +14,7 @@ export interface SceneState {
   walkProgress: number
   companion: CompanionState
   you: CompanionState
+  nickname: string
   letterShow: LetterShow | null
   letterAnimDuration: number
   mode: 'auto' | 'contrail' | 'firework' | 'drone' | 'balloon'

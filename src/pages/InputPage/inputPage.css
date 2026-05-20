@@ -105,7 +105,32 @@
   margin-top: 18px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
+}
+
+.picker-section-label {
+  font-family: 'Galmuri11Bold', monospace;
+  font-size: 13px;
+  color: var(--ink);
+  margin-top: 6px;
+}
+.picker-section-label:first-child {
+  margin-top: 0;
+}
+
+.nickname-input {
+  flex: 1 1 auto;
+  padding: 8px 12px;
+  background: rgba(255,255,255,.55);
+  border: 1px solid rgba(58,40,18,.18);
+  border-radius: 999px;
+  font-family: 'Galmuri11', monospace;
+  font-size: 13px;
+  color: var(--ink);
+  outline: none;
+}
+.nickname-input::placeholder {
+  color: rgba(58,40,18,.35);
 }
 
 .picker-row {

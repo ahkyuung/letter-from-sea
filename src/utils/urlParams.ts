@@ -11,6 +11,13 @@ export const encodeLetterParams = (params: LetterParams): string => {
   if (params.hair && params.hair !== 'black') {
     searchParams.set('hair', params.hair)
   }
+  searchParams.set('you', params.you)
+  if (params.youHair && params.youHair !== 'black') {
+    searchParams.set('youHair', params.youHair)
+  }
+  if (params.nickname) {
+    searchParams.set('nickname', params.nickname)
+  }
   if (params.time) {
     searchParams.set('time', params.time)
   }
@@ -21,17 +28,25 @@ export const decodeLetterParams = (searchParams: URLSearchParams): LetterParams 
   const message = searchParams.get('message')
   const companion = searchParams.get('companion')
   const hair = searchParams.get('hair') || 'black'
+  const you = searchParams.get('you') || 'male'
+  const youHair = searchParams.get('youHair') || 'black'
+  const nickname = searchParams.get('nickname') || ''
   const time = searchParams.get('time')
 
   if (!message || !companion) return null
   if (!VALID_COMPANIONS.includes(companion as Companion)) return null
   if (!VALID_HAIRS.includes(hair as HairColor)) return null
+  if (!VALID_COMPANIONS.includes(you as Companion)) return null
+  if (!VALID_HAIRS.includes(youHair as HairColor)) return null
   if (time && !VALID_TIMES.includes(time as TimeOfDay)) return null
 
   return {
     message,
     companion: companion as Companion,
     hair: hair as HairColor,
+    you: you as Companion,
+    youHair: youHair as HairColor,
+    nickname,
     time: (time as TimeOfDay) ?? undefined,
   }
 }
