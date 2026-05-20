@@ -69,10 +69,8 @@ export class WalkingScene implements Scene {
 
     drawMatTrapezoid(ctx, matCenterX, matCenterY, matW, matH)
 
-    const compScale = lerp(0.5, 2.4, easeOut(d))
-
     if (d < 0.55) {
-      // Far away — standing sprite (small, change less noticeable)
+      const compScale = lerp(0.5, 2.4, easeOut(d))
       const standX = Math.round(matCenterX - SEAT_OFFSET - 3 * compScale)
       const standY = Math.round(matCenterY - 14 * compScale)
       drawCompanionStanding(ctx, standX, standY, {
@@ -81,7 +79,12 @@ export class WalkingScene implements Scene {
         scale: compScale,
       })
     } else {
-      // Close — seated sprite (matches SitScene, no jump at transition)
+      // Seated sprite (14×20) is wider than standing (6×16).
+      // Match visual size at transition, then grow smoothly to 2.4.
+      const standScaleAt55 = lerp(0.5, 2.4, easeOut(0.55))
+      const seatScaleStart = standScaleAt55 * (6 / 14) // match standing width
+      const t55 = (d - 0.55) / (1 - 0.55) // 0→1 over d=0.55..1.0
+      const compScale = lerp(seatScaleStart, 2.4, easeOut(t55))
       drawSeated(ctx, -1, matCenterX, matCenterY, compScale, {
         gender: state.companion.gender,
         hair: state.companion.hair,
