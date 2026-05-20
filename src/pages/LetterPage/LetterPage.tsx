@@ -212,7 +212,11 @@ export const LetterPage = () => {
         onClick={() => {
           if (window.confirm('낮/밤을 변경하면 영상이 처음부터 재생됩니다.')) {
             setShowEnding(false)
-            if (stateRef.current) stateRef.current.walkProgress = 0
+            if (stateRef.current) {
+              stateRef.current.walkProgress = 0
+              stateRef.current.nicknamePos = { x: 0, y: 0, visible: false }
+              stateRef.current.companionNicknamePos = { x: 0, y: 0, visible: false }
+            }
             setTimeOfDay(t => t === 'day' ? 'night' : 'day')
             setPhase('walking')
           }
