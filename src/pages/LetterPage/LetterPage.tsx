@@ -251,25 +251,21 @@ export const LetterPage = () => {
 
       {/* Walking overlay */}
       {phase === 'walking' && (
-        <div className="scene-overlay">
-          {!isTouch && (
+        isTouch ? (
+          <div
+            className="scene-overlay scene-overlay--touch"
+            onTouchStart={(e) => { e.preventDefault(); setHeld(true) }}
+            onTouchEnd={(e) => { e.preventDefault(); setHeld(false) }}
+          >
+            <div className="walk-hint">여기를 눌러서 앞으로 이동</div>
+          </div>
+        ) : (
+          <div className="scene-overlay">
             <div className="walk-hint">
               <kbd>W</kbd> 또는 <kbd>↑</kbd> 를 눌러 걷기
             </div>
-          )}
-          {isTouch && (
-            <button
-              className="walk-btn"
-              onTouchStart={(e) => { e.preventDefault(); setHeld(true) }}
-              onTouchEnd={(e) => { e.preventDefault(); setHeld(false) }}
-              onMouseDown={() => setHeld(true)}
-              onMouseUp={() => setHeld(false)}
-              onMouseLeave={() => setHeld(false)}
-            >
-              ↑ 걷기
-            </button>
-          )}
-        </div>
+          </div>
+        )
       )}
 
       {/* Ending overlay */}

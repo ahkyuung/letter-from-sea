@@ -37,7 +37,9 @@ export class WalkingScene implements Scene {
 
     const state = this.config.state
     if (this.config.input.isForwardHeld() && state.walkProgress < 1) {
-      state.walkProgress = Math.min(state.walkProgress + dt / 4500, 1)
+      // After arrow appears (d > 0.65), walk twice as fast
+      const speed = state.walkProgress > 0.65 ? 2250 : 4500
+      state.walkProgress = Math.min(state.walkProgress + dt / speed, 1)
     }
 
     if (state.walkProgress >= 1 && !this.completed) {
