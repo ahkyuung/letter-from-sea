@@ -9,19 +9,21 @@ import { lerp, easeOut, clamp01, drawMatTrapezoid, drawSeated, getNicknamePos } 
 // ---- buildLetterShow ------------------------------------------------
 
 export const buildLetterShow = (message: string, opts: { fontSize?: number; renderScale?: number } = {}): LetterShow | null => {
-  const fontSize = opts.fontSize ?? 11
+  const fontSize = opts.fontSize ?? 44
   const renderScale = opts.renderScale ?? 1
   const raster = rasterizeMessage(message, { fontSize })
   if (!raster || !raster.grid) return null
   const { grid, width, height } = raster
-  const lineHeight = fontSize + 2
+  const lineHeight = fontSize + 8
   const lineCount = Math.min(2, Math.ceil(height / lineHeight))
 
   const scaledW = width * renderScale
   const scaledH = height * renderScale
 
+  // Center text in the sky area (above horizon at y=175)
+  const skyHeight = 175
   const offX = Math.round((W - scaledW) / 2)
-  const offY = 28
+  const offY = Math.max(4, Math.round((skyHeight - scaledH) / 2))
 
   const points: LetterShow['points'] = []
   const gridPoints: LetterShow['gridPoints'] = []
