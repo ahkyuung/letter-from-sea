@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback } from 'react'
+import { useEffect, useRef, useState, useCallback, useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { decodeLetterParams } from '../../utils/urlParams'
 import { detectTimeOfDay } from '../../utils/dayNight'
@@ -25,7 +25,7 @@ const isTouchDevice = () =>
 export const LetterPage = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [searchParams] = useSearchParams()
-  const params = decodeLetterParams(searchParams)
+  const params = useMemo(() => decodeLetterParams(searchParams), [searchParams])
   const [timeOfDay, setTimeOfDay] = useState<TimeOfDay>(
     () => params?.time ?? detectTimeOfDay(),
   )

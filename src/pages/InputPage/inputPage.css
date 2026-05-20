@@ -1,5 +1,5 @@
-/* Input page background */
-.input-bg {
+/* Input page background — needs .stage.input-bg to override .stage's background */
+.stage.input-bg {
   background: #ffffff;
 }
 
