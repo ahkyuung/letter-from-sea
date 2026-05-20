@@ -103,7 +103,7 @@ export const InputPage = () => {
   return (
     <div className="stage input-bg">
       <div className="input-scene">
-        <h1>{'전하고 싶은\n한마디'}</h1>
+        <h1>{'짧게\n전해주세요'}</h1>
         <div className="lede">
           두 줄, 네 글자씩.<br />
           한글, 영문만 사용해 주세요.
