@@ -173,8 +173,8 @@ export const rasterizeMessage = (
   message: string,
   opts: { fontSize?: number; lineHeight?: number } = {},
 ): RasterResult | null => {
-  const fontSize = opts.fontSize ?? 11
-  const lineHeight = opts.lineHeight ?? fontSize + 2
+  const fontSize = opts.fontSize ?? 22
+  const lineHeight = opts.lineHeight ?? fontSize + 4
   const lines = (message || '').split('\n').slice(0, 2).map(s => s.slice(0, 4))
   if (!lines.length || lines.every(l => !l)) return null
 
