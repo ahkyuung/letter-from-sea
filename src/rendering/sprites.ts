@@ -96,7 +96,9 @@ const _paintCompanion = (
     dr(3, 8, 6, 1, skin)
   }
   // Shoulders/torso (short sleeves)
-  dr(0, 9, 12, 1, shirtSh)
+  if (gender === 'male') {
+    dr(0, 9, 12, 1, shirtSh)
+  }
   dr(-1, 10, 14, 5, shirt)     // rows 10-14: shirt body
   dr(-1, 15, 14, 1, shirtSh)   // row 15: shirt hem
   // Lap into mat (pants color)
