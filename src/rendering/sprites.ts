@@ -85,11 +85,11 @@ const _paintCompanion = (
   dr(1, 1, 10, 1, hair.hi)
   dr(0, 2, 12, 5, hair.hi)
   if (hairLength === 'short') {
-    // Short — hair ends at row 7, neck visible
+    // 단발 — row 7에서 끝, 목 보임
     dr(2, 7, 8, 1, hair.lo)
     dr(3, 8, 6, 1, skin)
   } else {
-    // Long (단발) — hair covers neck, extends to shoulders
+    // 장발 — 목 덮고 등 중간까지 흘러내림
     dr(0, 7, 12, 1, hair.hi)
     dr(0, 8, 12, 1, hair.hi)
   }
@@ -97,10 +97,11 @@ const _paintCompanion = (
   dr(0, 9, 12, 1, shirtSh)
   dr(-1, 10, 14, 5, shirt)     // rows 10-14: shirt body
   dr(-1, 15, 14, 1, shirtSh)   // row 15: shirt hem
-  // Redraw hair over shoulder line for long hair
+  // Redraw long hair over shoulders — flows down to row 15
   if (hairLength === 'long') {
-    dr(1, 9, 10, 3, hair.hi)
-    dr(2, 12, 8, 1, hair.lo)
+    dr(1, 9, 10, 4, hair.hi)    // rows 9-12
+    dr(2, 13, 8, 2, hair.hi)    // rows 13-14
+    dr(3, 15, 6, 1, hair.lo)    // row 15: tapered end
   }
   // Lap into mat (pants color)
   dr(1, 16, 10, 3, pants)

@@ -45,7 +45,7 @@ export const getNicknamePos = (
   scale: number,
 ): { x: number; y: number } => ({
   x: Math.round(matCenterX + side * SEAT_OFFSET),
-  y: Math.round(matCenterY - HEAD_OFFSET * scale - 1 * scale),
+  y: Math.round(matCenterY - HEAD_OFFSET * scale - 4 * scale),
 })
 
 // ---- Trapezoid mat -----------------------------------------------

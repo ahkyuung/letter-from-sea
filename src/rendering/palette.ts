@@ -173,14 +173,14 @@ export const rasterizeMessage = (
   message: string,
   opts: { fontSize?: number; lineHeight?: number } = {},
 ): RasterResult | null => {
-  const fontSize = opts.fontSize ?? 22
-  const lineHeight = opts.lineHeight ?? fontSize + 4
+  const fontSize = opts.fontSize ?? 44
+  const lineHeight = opts.lineHeight ?? fontSize + 8
   const lines = (message || '').split('\n').slice(0, 2).map(s => s.slice(0, 4))
   if (!lines.length || lines.every(l => !l)) return null
 
   const ctx = _ensureOff()
   // Measure widest line first (pad canvas)
-  ctx.font = `${fontSize}px Galmuri11Bold, Galmuri11, monospace`
+  ctx.font = `${fontSize}px 'Poor Story', cursive`
   ctx.textBaseline = 'top'
   const widths = lines.map(l => Math.ceil(ctx.measureText(l).width))
   const maxW = Math.max(...widths, fontSize)
@@ -192,7 +192,7 @@ export const rasterizeMessage = (
 
   ctx.clearRect(0, 0, _offCanvas!.width, _offCanvas!.height)
   ctx.fillStyle = '#fff'
-  ctx.font = `${fontSize}px Galmuri11Bold, Galmuri11, monospace`
+  ctx.font = `${fontSize}px 'Poor Story', cursive`
   ctx.textBaseline = 'top'
   ctx.textAlign = 'center'
 
@@ -206,7 +206,7 @@ export const rasterizeMessage = (
     for (let x = 0; x < totalW; x++) {
       const idx = (y * totalW + x) * 4
       // any non-zero alpha → lit
-      grid[y * totalW + x] = img.data[idx + 3] > 128 ? 1 : 0
+      grid[y * totalW + x] = img.data[idx + 3] > 60 ? 1 : 0
     }
   }
   return { grid, width: totalW, height: totalH }
