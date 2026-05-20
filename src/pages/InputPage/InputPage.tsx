@@ -11,6 +11,8 @@ const toGraphemes = (str: string): string[] =>
 
 const normalizeMessage = (raw: string): string => {
   raw = (raw || '').replace(/\r/g, '')
+  const hasExplicitNewline = raw.includes('\n')
+
   // Merge all lines beyond the 2nd into line2
   const parts = raw.split('\n')
   let line1 = parts[0] || ''
@@ -27,8 +29,11 @@ const normalizeMessage = (raw: string): string => {
   const g2 = toGraphemes(line2)
   if (g2.length > 4) line2 = g2.slice(0, 4).join('')
 
-  // Keep newline if user explicitly entered one OR if overflow happened
-  return line2 ? `${line1}\n${line2}` : line1
+  // Preserve newline if user typed Enter (even if line2 is still empty)
+  if (hasExplicitNewline || line2) {
+    return `${line1}\n${line2}`
+  }
+  return line1
 }
 
 export const InputPage = () => {
@@ -98,8 +103,8 @@ export const InputPage = () => {
       <div className="input-scene">
         <h1>{'전하고 싶은\n한마디'}</h1>
         <div className="lede">
-          모래사장에 새겨주세요. 두 줄, 네 글자씩.<br />
-          한글·영문·이모지 모두 됩니다.
+          두 줄, 네 글자씩.<br />
+          한글, 영문만 사용해 주세요.
         </div>
 
         <div className="sand-pad">
